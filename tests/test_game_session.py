@@ -43,3 +43,26 @@ def test_game_be_001_2_s1_create_beginner_game(tmp_path: Path) -> None:
         assert cell["state"] == "hidden"
     assert result["id"] is not None
     assert len(fake_repo.save_calls) == 1
+
+
+def test_game_be_001_2_s2_create_expert_game(tmp_path: Path) -> None:
+    """GAME-BE-001.2-S2: create_game("Expert") produces a 16x30 board."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    session = GameSession(fake_repo)
+
+    # WHEN
+    result = session.create_game("Expert")
+
+    # THEN
+    assert result["status"] == "new"
+    assert result["difficulty"] == "Expert"
+    assert result["board"]["rows"] == 16
+    assert result["board"]["cols"] == 30
+    assert len(result["board"]["cells"]) == 480
+    for cell in result["board"]["cells"]:
+        assert cell["has_mine"] is False
+        assert cell["adjacent"] == 0
+        assert cell["state"] == "hidden"
+    assert result["id"] is not None
+    assert len(fake_repo.save_calls) == 1

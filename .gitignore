@@ -7,3 +7,4 @@ Agentic-SDLC-Software-Factory-2026-11-16/
 __pycache__/
 *.pyc
 .pytest_cache/
+*.db
