@@ -61,3 +61,15 @@ def test_game_be_001_4_s1_persistence_save_load_round_trip(tmp_path: Path) -> No
     assert loaded_board_data["cells"][1]["has_mine"] is False
     assert loaded_board_data["cells"][1]["adjacent"] == 0
     assert loaded_board_data["cells"][1]["state"] == "hidden"
+
+
+def test_game_be_001_4_s2_load_unknown_id_returns_none() -> None:
+    """GAME-BE-001.4-S2: Load of an unknown id returns None without exception."""
+    # GIVEN
+    repo = GameRepository(Path("test.db"))
+
+    # WHEN
+    loaded_game = repo.load("unknown_id")
+
+    # THEN
+    assert loaded_game is None
