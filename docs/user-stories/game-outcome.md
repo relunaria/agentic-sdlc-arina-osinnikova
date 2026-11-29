@@ -77,27 +77,30 @@ SO THAT I see the correct win or loss outcome and all mine positions are shown a
 
 ## INFRA Sub-Stories
 
-### REVEAL-INFRA-002.1: Deployment — no new deployment changes required
+### REVEAL-INFRA-002.1: Deployment — no new Docker or pytest-discovery changes required
 
 **Parent:** REVEAL-STORY-002
 **Architecture references:**
 - [GAME-INFRA-001.1](./game-creation.md)
+- [GAME-INFRA-001.2](./game-creation.md)
 - [§7.2 Runtime Environment](../../architecture/07-deployment-view.md)
 
-**Description:** The backend container, persistent volume, CORS, and logging established in GAME-INFRA-001.1/001.2/001.5 are unchanged. The reveal endpoint already serves subsequent moves. No deployment change is needed for win/loss outcomes.
+**Description:** The Dockerfile, `requirements.txt`, `src/`/`tests/` layout, and `PYTHONPATH` established in GAME-INFRA-001.1 and GAME-INFRA-001.2 are unchanged. Tests for win/loss outcomes run inside the same `kata-tests` image with no additional Docker or project-structure changes.
 
-#### SCENARIO 1: Win/loss outcomes are served by the existing deployment
+#### SCENARIO 1: Win/loss outcome tests run inside the existing kata-tests image
 
 **Scenario ID:** REVEAL-INFRA-002.1-S1
 
 **GIVEN**
-* the backend container from GAME-INFRA-001.1 is running
+* the `kata-tests` image was built as defined in GAME-INFRA-001.1
+* test files covering won/lost outcomes exist under `tests/`
 
 **WHEN**
-* `POST /games/{id}/reveal` triggers a `"won"` or `"lost"` outcome
+* `docker run --rm kata-tests` is executed
 
 **THEN**
-* the backend returns HTTP 200 with the correct status and mine positions without any redeployment
+* pytest discovers and runs the win/loss tests without any image rebuild or Dockerfile change
+* the suite exits with code 0
 
 ---
 

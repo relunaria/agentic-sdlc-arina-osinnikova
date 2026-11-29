@@ -103,27 +103,30 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 ## INFRA Sub-Stories
 
-### REVEAL-INFRA-001.1: Deployment — no new deployment changes required
+### REVEAL-INFRA-001.1: Deployment — no new Docker or pytest-discovery changes required
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
 - [GAME-INFRA-001.1](./game-creation.md)
+- [GAME-INFRA-001.2](./game-creation.md)
 - [§7.2 Runtime Environment](../../architecture/07-deployment-view.md)
 
-**Description:** The backend container, persistent volume, and CORS configuration were fully established in GAME-INFRA-001.1 and GAME-INFRA-001.2. The reveal endpoint is served by the same running container with no deployment changes.
+**Description:** The Dockerfile, `requirements.txt`, `src/`/`tests/` layout, and `PYTHONPATH` were fully established in GAME-INFRA-001.1 and GAME-INFRA-001.2. Tests for the reveal endpoint run inside the same `kata-tests` image with no Dockerfile or project-structure changes.
 
-#### SCENARIO 1: Reveal endpoint is reachable on the existing deployment
+#### SCENARIO 1: Reveal tests run inside the existing kata-tests image
 
 **Scenario ID:** REVEAL-INFRA-001.1-S1
 
 **GIVEN**
-* the backend container deployed in GAME-INFRA-001.1 is running
+* the `kata-tests` image was built as defined in GAME-INFRA-001.1
+* test files for the reveal endpoint exist under `tests/`
 
 **WHEN**
-* `POST /games/{id}/reveal` is called with valid coordinates on a `"new"` game
+* `docker run --rm kata-tests` is executed
 
 **THEN**
-* the backend returns HTTP 200 without any redeployment or configuration change
+* pytest discovers and runs the reveal-related tests without any image rebuild or Dockerfile change
+* the suite exits with code 0
 
 ---
 
