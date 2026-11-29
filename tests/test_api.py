@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from minesweeper.api import app, get_repository
+from minesweeper.game_session import GameSession
 
 
 class FakeRepository:
@@ -54,5 +55,37 @@ def test_game_be_001_1_s1_post_games_returns_201_with_dto(tmp_path: Path) -> Non
             assert cell["state"] == "hidden"
             assert cell["row"] is not None
             assert cell["col"] is not None
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_game_be_001_1_s2_invalid_difficulty_returns_422() -> None:
+    """GAME-BE-001.1-S2: Invalid difficulty returns 422 and create_game not called."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    session = GameSession(fake_repo)
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+
+    # Track if create_game was called
+    original_create_game = session.create_game
+    call_count = [0]
+
+    def tracked_create_game(difficulty: str):
+        call_count[0] += 1
+        return original_create_game(difficulty)
+
+    session.create_game = tracked_create_game
+
+    client = TestClient(app)
+
+    try:
+        app.dependency_overrides[get_repository] = lambda: fake_repo
+
+        # WHEN
+        response = client.post("/games", json={"difficulty": "Invalid"})
+
+        # THEN
+        assert response.status_code == 422
+        assert call_count[0] == 0
     finally:
         app.dependency_overrides.clear()

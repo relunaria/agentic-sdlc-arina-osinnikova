@@ -1,7 +1,7 @@
 """API Layer - FastAPI routers and endpoints."""
 
 import os
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -36,7 +36,7 @@ def get_game_session(repo: Annotated[GameRepository, Depends(get_repository)]):
 class CreateGameRequest(BaseModel):
     """Request model for creating a new game."""
 
-    difficulty: str
+    difficulty: Literal["Beginner", "Intermediate", "Expert"]
 
 
 @app.post("/games", status_code=201)
