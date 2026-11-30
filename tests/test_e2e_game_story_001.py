@@ -118,3 +118,38 @@ def test_game_story_001_s3_successfully_create_expert_game(tmp_path: Path) -> No
             assert "adjacent" not in cell
     finally:
         app.dependency_overrides.clear()
+
+
+def test_game_story_001_s4_invalid_difficulty_rejected(tmp_path: Path) -> None:
+    """GAME-STORY-001-S4: Invalid difficulty is rejected with 422."""
+    # GIVEN
+    db_path = tmp_path / "games.db"
+    repo = GameRepository(db_path)
+
+    def get_test_repo():
+        return repo
+
+    app.dependency_overrides[get_repository] = get_test_repo
+    client = TestClient(app)
+
+    try:
+        # WHEN
+        response = client.post("/games", json={"difficulty": "Ultra"})
+
+        # THEN
+        assert response.status_code == 422
+        assert "detail" in response.json()
+
+        # Verify no game row was written to the database
+        # Check by attempting to load any game (database should be empty)
+        # We'll verify this by counting the games in the repository
+        import sqlite3
+
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
+        cursor.execute("SELECT COUNT(*) FROM games")
+        row_count = cursor.fetchone()[0]
+        conn.close()
+        assert row_count == 0, "No game row should be written for invalid difficulty"
+    finally:
+        app.dependency_overrides.clear()
