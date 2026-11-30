@@ -45,3 +45,41 @@ test('GAME-FE-001.2-S1: 9×9 grid renders with all cells unrevealed', () => {
 
   vi.unstubAllGlobals()
 })
+
+test('GAME-FE-001.2-S2: 16×30 Expert grid renders with correct cell count', () => {
+  // GIVEN
+  const mockFetch = vi.fn()
+  vi.stubGlobal('fetch', mockFetch)
+
+  const gameState = {
+    id: 'game-456',
+    difficulty: 'Expert',
+    status: 'new',
+    board: {
+      rows: 16,
+      cols: 30,
+      cells: Array.from({ length: 480 }, (_, idx) => ({
+        row: Math.floor(idx / 30),
+        col: idx % 30,
+        state: 'hidden' as const,
+      })),
+    },
+  }
+
+  // WHEN
+  render(<Board gameState={gameState} />)
+
+  // THEN
+  // Check that exactly 480 cells are rendered (16 rows × 30 cols)
+  const cells = screen.getAllByRole('button', { name: '' })
+  expect(cells).toHaveLength(480)
+
+  // Verify grid layout: 30 cells per row
+  const container = cells[0].parentElement
+  expect(container).toHaveStyle({
+    display: 'grid',
+    gridTemplateColumns: 'repeat(30, 1fr)',
+  })
+
+  vi.unstubAllGlobals()
+})
