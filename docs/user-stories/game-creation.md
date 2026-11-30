@@ -89,89 +89,101 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 ## INFRA Sub-Stories
 
-### GAME-INFRA-001.1: Deploy backend Docker container with uvicorn and persistent SQLite volume
+### GAME-INFRA-001.1: Dockerfile builds and pytest runs inside the container
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
 - [§7.2 Runtime Environment](../../architecture/07-deployment-view.md)
-- [§7.4 Deployment Scenarios](../../architecture/07-deployment-view.md)
 - [ADR-001 Technology Stack](../../architecture/09-architecture-decisions.md)
-- [ADR-003 Separate Frontend and Backend Deployment](../../architecture/09-architecture-decisions.md)
 
-**Description:** The backend must run as a single Docker container serving FastAPI via uvicorn. A persistent volume is attached and `DATABASE_PATH` points to the SQLite file on that volume so game state survives container restarts.
+**Description:** The project ships a Dockerfile based on `python:3.12-slim` that installs dependencies from `requirements.txt` and runs the full pytest suite as the container's CMD (`pytest`). The image is built with `docker build -t kata-tests .` and executed with `docker run --rm kata-tests`. No server process (uvicorn) is started; the container exists solely to run tests.
 
-#### SCENARIO 1: Backend container starts and serves requests
+#### SCENARIO 1: docker build succeeds
 
 **Scenario ID:** GAME-INFRA-001.1-S1
 
 **GIVEN**
-* a Docker image is built from the backend source
-* a persistent volume is mounted at the path referenced by `DATABASE_PATH`
+* the repository contains a `Dockerfile`, `requirements.txt`, `src/`, and `tests/`
 
 **WHEN**
-* the container starts
+* `docker build -t kata-tests .` is executed
 
 **THEN**
-* uvicorn binds and accepts HTTP connections on the configured port
-* `GET /health` returns HTTP 200 within 5 seconds of container start
-* the SQLite file exists at `DATABASE_PATH` after the first request
+* the build exits with code 0
+* all packages listed in `requirements.txt` are installed inside the image (no pip install errors)
 
-#### SCENARIO 2: Game data survives a container restart
+#### SCENARIO 2: docker run executes the full pytest suite and exits 0
 
 **Scenario ID:** GAME-INFRA-001.1-S2
 
 **GIVEN**
-* a game has been created (row exists in the SQLite file on the persistent volume)
+* the `kata-tests` image was built successfully
+* all test dependencies are present in the image
 
 **WHEN**
-* the container is stopped and restarted
+* `docker run --rm kata-tests` is executed
 
 **THEN**
-* `GET /games/{id}` for the previously created game returns HTTP 200 with the correct game state
-* no data is lost
+* pytest discovers all tests under `tests/`
+* the suite completes with exit code 0 (all tests pass)
+* pytest output is visible on stdout
+
+#### SCENARIO 3: A package missing from requirements.txt causes a collection failure, not a build failure
+
+**Scenario ID:** GAME-INFRA-001.1-S3
+
+**GIVEN**
+* a package imported by the source code is omitted from `requirements.txt`
+
+**WHEN**
+* `docker build -t kata-tests .` is executed, then `docker run --rm kata-tests` is executed
+
+**THEN**
+* `docker build` exits with code 0 (the missing package does not affect the build step)
+* `docker run` exits with a non-zero code
+* the container's stdout contains a `ModuleNotFoundError` during pytest collection, not a test failure
 
 ---
 
-### GAME-INFRA-001.2: Deploy frontend static build with CORS configuration
+### GAME-INFRA-001.2: Project structure supports pytest discovery
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§7.2 Runtime Environment](../../architecture/07-deployment-view.md)
-- [§7.4 Deployment Scenarios](../../architecture/07-deployment-view.md)
-- [§8.7 Configuration](../../architecture/08-cross-cutting-concepts.md)
-- [ADR-003 Separate Frontend and Backend Deployment](../../architecture/09-architecture-decisions.md)
+- [§5.1 Whitebox Overview](../../architecture/05-building-block-view.md)
+- [ADR-001 Technology Stack](../../architecture/09-architecture-decisions.md)
 
-**Description:** The React app is built to static assets and deployed to a static host (e.g., Netlify). The backend must have `CORS_ALLOWED_ORIGINS` set to the frontend's origin so the browser does not block API calls.
+**Description:** Source code lives under `src/` and tests under `tests/`. The Dockerfile sets `ENV PYTHONPATH=/app/src` so pytest can resolve imports from `src/` without an editable install. For example, `from minesweeper.board_management import create_empty` resolves correctly inside the container.
 
-#### SCENARIO 1: Browser can call the backend from the deployed frontend origin
+#### SCENARIO 1: pytest discovers all tests under tests/
 
 **Scenario ID:** GAME-INFRA-001.2-S1
 
 **GIVEN**
-* the frontend is deployed at `https://app.example.com`
-* `CORS_ALLOWED_ORIGINS` is set to `https://app.example.com` on the backend
+* the repository has the layout `src/minesweeper/` and `tests/`
+* the Dockerfile sets `ENV PYTHONPATH=/app/src`
+* `tests/` contains at least one `test_*.py` file
 
 **WHEN**
-* the browser sends a cross-origin `POST /games` request
+* `docker run --rm kata-tests` is executed
 
 **THEN**
-* the backend response includes `Access-Control-Allow-Origin: https://app.example.com`
-* the browser does not raise a CORS error
-* the response body is accessible to the frontend JavaScript
+* pytest collection reports at least one test item found under `tests/`
+* no `ModuleNotFoundError` is raised during collection
 
-#### SCENARIO 2: Request from an unlisted origin is blocked
+#### SCENARIO 2: src/ imports resolve inside the container
 
 **Scenario ID:** GAME-INFRA-001.2-S2
 
 **GIVEN**
-* `CORS_ALLOWED_ORIGINS` does not include `https://evil.example.com`
+* `src/minesweeper/board_management.py` defines a `create_empty` function
+* a test file contains `from minesweeper.board_management import create_empty`
 
 **WHEN**
-* a cross-origin request arrives from `https://evil.example.com`
+* `docker run --rm kata-tests` is executed
 
 **THEN**
-* the backend does not include `Access-Control-Allow-Origin` for that origin
-* the browser blocks the response (CORS policy violation)
+* the import resolves without error
+* the test that calls `create_empty` is collected and executed
 
 ---
 
@@ -532,9 +544,9 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 ## Implementation Order
 
-1. **GAME-INFRA-001.1** — Docker container + persistent volume + DATABASE_PATH
-2. **GAME-INFRA-001.3** — SQLite `games` table schema
-3. **GAME-INFRA-001.2** — CORS configuration + frontend static build pipeline
+1. **GAME-INFRA-001.1** — Dockerfile builds and pytest runs inside the container
+2. **GAME-INFRA-001.2** — Project structure supports pytest discovery (`src/`, `tests/`, `PYTHONPATH`)
+3. **GAME-INFRA-001.3** — SQLite `games` table schema
 4. **GAME-INFRA-001.4** — Confirm no event infrastructure needed
 5. **GAME-INFRA-001.5** — `GET /health` endpoint + structured request logging
 6. **GAME-BE-001.3** — `Board Management.create_empty()` (pure function, unit-testable immediately)
