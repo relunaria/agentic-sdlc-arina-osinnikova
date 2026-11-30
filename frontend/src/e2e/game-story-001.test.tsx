@@ -112,4 +112,48 @@ test('GAME-STORY-001-S2: select Intermediate, navigate to game, and display 16x1
   vi.unstubAllGlobals()
 })
 
+test('GAME-STORY-001-S3: select Expert, navigate to game, and display 16x30 grid', async () => {
+  // GIVEN
+  const mockFetch = vi.fn()
+  vi.stubGlobal('fetch', mockFetch)
+
+  const gameId = 'game-789'
+  mockFetch.mockResolvedValueOnce({
+    ok: true,
+    status: 201,
+    json: async () => ({
+      id: gameId,
+      difficulty: 'Expert',
+      status: 'new',
+      board: {
+        rows: 16,
+        cols: 30,
+        cells: Array.from({ length: 480 }, (_, idx) => ({
+          row: Math.floor(idx / 30),
+          col: idx % 30,
+          state: 'hidden',
+        })),
+      },
+    }),
+  })
+
+  const user = userEvent.setup()
+
+  // WHEN
+  render(<App />)
+
+  const expertButton = screen.getByRole('button', { name: /expert/i })
+  await user.click(expertButton)
+
+  // THEN
+  await waitFor(() => {
+    expect(window.location.pathname).toBe(`/game/${gameId}`)
+  })
+
+  const cells = screen.getAllByRole('button', { name: '' })
+  expect(cells).toHaveLength(480)
+
+  vi.unstubAllGlobals()
+})
+
 // NOTE: GAME-STORY-001-S4 (invalid difficulty) is covered by the backend E2E tests only as it has no UI path.
