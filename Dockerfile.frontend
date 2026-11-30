@@ -1,0 +1,12 @@
+FROM node:24-slim
+
+WORKDIR /app
+
+# Dependencies first (cached layer)
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+# Source and tests
+COPY frontend/ ./
+
+CMD ["npm", "test"]
