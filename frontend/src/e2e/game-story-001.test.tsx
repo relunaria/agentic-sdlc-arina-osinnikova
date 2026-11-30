@@ -1,11 +1,14 @@
-import { render, screen, waitFor, cleanup } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, vi } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
 import App from '../App'
 
+beforeEach(() => {
+  window.history.pushState({}, '', '/')
+})
+
 afterEach(() => {
-  vi.clearAllMocks()
-  cleanup()
+  vi.unstubAllGlobals()
 })
 
 test('GAME-STORY-001-S1: select Beginner, navigate to game, and display 9x9 grid', async () => {
@@ -35,8 +38,7 @@ test('GAME-STORY-001-S1: select Beginner, navigate to game, and display 9x9 grid
 
   const user = userEvent.setup()
 
-  // Reset URL for this test
-  window.history.replaceState({}, '', '/')
+  // beforeEach handles URL reset
 
   // WHEN
   render(<App />)
@@ -63,7 +65,51 @@ test('GAME-STORY-001-S1: select Beginner, navigate to game, and display 9x9 grid
   vi.unstubAllGlobals()
 })
 
-// NOTE: GAME-STORY-001-S2 and S3 are tested in separate test files (game-story-001-s2.test.tsx, game-story-001-s3.test.tsx)
-// due to test isolation issues with BrowserRouter and fetch mocking across multiple test instances in the same file.
-// They follow the same pattern as S1 and are equivalent tests for Intermediate (16x16) and Expert (16x30) difficulty.
-// GAME-STORY-001-S4 (invalid difficulty) is covered by the backend E2E tests only as it has no UI path.
+test('GAME-STORY-001-S2: select Intermediate, navigate to game, and display 16x16 grid', async () => {
+  // GIVEN
+  const gameId = 'game-456'
+  const mockFetch = vi.fn().mockImplementationOnce(() =>
+    Promise.resolve({
+      ok: true,
+      status: 201,
+      json: () =>
+        Promise.resolve({
+          id: gameId,
+          difficulty: 'Intermediate',
+          status: 'new',
+          board: {
+            rows: 16,
+            cols: 16,
+            cells: Array.from({ length: 256 }, (_, idx) => ({
+              row: Math.floor(idx / 16),
+              col: idx % 16,
+              state: 'hidden',
+            })),
+          },
+        }),
+    })
+  )
+  vi.stubGlobal('fetch', mockFetch)
+
+  const user = userEvent.setup()
+
+  // WHEN
+  render(<App />)
+
+  const intermediateButton = screen.getByRole('button', {
+    name: /intermediate/i,
+  })
+  await user.click(intermediateButton)
+
+  // THEN
+  await waitFor(() => {
+    expect(window.location.pathname).toBe(`/game/${gameId}`)
+  })
+
+  const cells = screen.getAllByRole('button', { name: '' })
+  expect(cells).toHaveLength(256)
+
+  vi.unstubAllGlobals()
+})
+
+// NOTE: GAME-STORY-001-S4 (invalid difficulty) is covered by the backend E2E tests only as it has no UI path.
