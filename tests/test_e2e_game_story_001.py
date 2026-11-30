@@ -85,3 +85,36 @@ def test_game_story_001_s2_successfully_create_intermediate_game(
             assert "adjacent" not in cell
     finally:
         app.dependency_overrides.clear()
+
+
+def test_game_story_001_s3_successfully_create_expert_game(tmp_path: Path) -> None:
+    """GAME-STORY-001-S3: Successfully create an Expert game with 16×30 board."""
+    # GIVEN
+    db_path = tmp_path / "games.db"
+    repo = GameRepository(db_path)
+
+    def get_test_repo():
+        return repo
+
+    app.dependency_overrides[get_repository] = get_test_repo
+    client = TestClient(app)
+
+    try:
+        # WHEN
+        response = client.post("/games", json={"difficulty": "Expert"})
+
+        # THEN
+        assert response.status_code == 201
+        data = response.json()
+        assert data["status"] == "new"
+        assert data["difficulty"] == "Expert"
+        assert data["board"]["rows"] == 16
+        assert data["board"]["cols"] == 30
+        assert len(data["board"]["cells"]) == 480
+
+        # Verify cells contain only position and state
+        for cell in data["board"]["cells"]:
+            assert "has_mine" not in cell
+            assert "adjacent" not in cell
+    finally:
+        app.dependency_overrides.clear()
