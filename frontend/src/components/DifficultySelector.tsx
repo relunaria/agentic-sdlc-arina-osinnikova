@@ -5,11 +5,13 @@ type Difficulty = 'Beginner' | 'Intermediate' | 'Expert'
 
 export default function DifficultySelector() {
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
   const apiUrl = import.meta.env.VITE_API_URL || ''
 
   async function handleSelectDifficulty(difficulty: Difficulty) {
     setIsLoading(true)
+    setError(null)
     try {
       const response = await fetch(`${apiUrl}/games`, {
         method: 'POST',
@@ -20,13 +22,16 @@ export default function DifficultySelector() {
       })
 
       if (!response.ok) {
-        throw new Error('Failed to create game')
+        setError('Failed to create game. Please try again.')
+        setIsLoading(false)
+        return
       }
 
       const game = await response.json()
       navigate(`/game/${game.id}`)
-    } catch (error) {
-      console.error('Error creating game:', error)
+    } catch (err) {
+      console.error('Error creating game:', err)
+      setError('An error occurred. Please try again.')
       setIsLoading(false)
     }
   }
@@ -34,6 +39,7 @@ export default function DifficultySelector() {
   return (
     <div>
       <h1>Select Difficulty</h1>
+      {error && <div data-testid="error-message">{error}</div>}
       <button
         onClick={() => handleSelectDifficulty('Beginner')}
         disabled={isLoading}

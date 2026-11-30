@@ -65,3 +65,45 @@ test('GAME-FE-001.1-S1: player selects Beginner and is navigated to the game', a
 
   vi.unstubAllGlobals()
 })
+
+test('GAME-FE-001.1-S2: API error during game creation shows an inline error message', async () => {
+  // GIVEN
+  const mockFetch = vi.fn()
+  vi.stubGlobal('fetch', mockFetch)
+
+  mockFetch.mockResolvedValueOnce({
+    ok: false,
+    status: 422,
+    json: async () => ({
+      detail: 'Invalid difficulty value',
+    }),
+  })
+
+  const user = userEvent.setup()
+
+  // WHEN
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <Routes>
+        <Route path="/" element={<DifficultySelector />} />
+        <Route path="/game/:id" element={<MockGamePage />} />
+      </Routes>
+    </MemoryRouter>
+  )
+
+  const beginnerButton = screen.getByRole('button', { name: /beginner/i })
+  await user.click(beginnerButton)
+
+  // THEN
+  await waitFor(() => {
+    expect(screen.getByText(/error|failed/i)).toBeInTheDocument()
+  })
+
+  expect(window.location.pathname).toBe('/')
+
+  expect(screen.getByRole('button', { name: /beginner/i })).toBeEnabled()
+  expect(screen.getByRole('button', { name: /intermediate/i })).toBeEnabled()
+  expect(screen.getByRole('button', { name: /expert/i })).toBeEnabled()
+
+  vi.unstubAllGlobals()
+})
