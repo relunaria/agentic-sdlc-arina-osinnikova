@@ -17,7 +17,24 @@ For EVERY scenario, follow this exact sequence:
 
 - Kata: Minesweeper web app. Backend is a Python FastAPI modular monolith in `src/minesweeper/` (see `architecture/05-building-block-view.md`).
 - User stories with scenario IDs are in `docs/user-stories/`. Implement the BE sub-stories of a story in the order of its "Implementation Order" section, or in the order given in the GitHub issue.
-- The React frontend (FE sub-stories) is out of scope for the Python test pipeline unless the user asks for it.
+- The React + TypeScript frontend lives in `frontend/` (Vite, Vitest, React Testing Library, react-router-dom). FE sub-stories ARE in scope.
+
+## Frontend Testing Rules
+
+- Components go in `frontend/src/components/`, tests next to them: `DifficultySelector.tsx` + `DifficultySelector.test.tsx`.
+- Test name starts with the scenario ID: `test('GAME-FE-001.1-S1: player selects Beginner and is navigated to the game', ...)`.
+- Use the same GIVEN / WHEN / THEN comments as in Python tests.
+- Never call the real backend in FE tests: stub `fetch` with `vi.stubGlobal('fetch', vi.fn(...))` and assert the request URL, method and body.
+- For navigation, render inside `MemoryRouter` with `Routes` and assert what is shown for `/game/:id`.
+- The API base URL comes from `import.meta.env.VITE_API_URL` (default `''`).
+- Run FE tests with: `docker build -f Dockerfile.frontend -t kata-frontend-tests . && docker run --rm kata-frontend-tests` (or `cd frontend && npm test` locally). The postToolUse hook only runs Python tests, so run FE tests yourself for RED and GREEN.
+- Commit scope for FE: `#<issue> feat(frontend): <SCENARIO-ID> <description>`.
+
+## E2E (Original Story Scenarios)
+
+- Original story scenarios (e.g. GAME-STORY-001-S1..S4) are tested last, after all BE and FE sub-stories are GREEN.
+- Backend part: `tests/test_e2e_<story>.py`, using FastAPI TestClient against the real app with a real SQLite file in `tmp_path` (no fakes), asserting every backend THEN line.
+- Frontend part: one test per scenario in `frontend/src/e2e/<story>.test.tsx` rendering the full `App` with a stubbed fetch, asserting the UI THEN lines (navigation, grid size, all cells hidden).
 - INFRA from Module 4 (Dockerfile, requirements.txt, CI, docker-test hook, tests/test_smoke.py) already exists and is GREEN. Never recreate or overwrite Dockerfile or requirements.txt; only append new dependencies to requirements.txt when a test needs them.
 
 ## Test Naming Convention
