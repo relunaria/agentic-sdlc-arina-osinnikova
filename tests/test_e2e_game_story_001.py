@@ -50,3 +50,38 @@ def test_game_story_001_s1_successfully_create_beginner_game(tmp_path: Path) -> 
         assert loaded_game["status"] == "new"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_game_story_001_s2_successfully_create_intermediate_game(
+    tmp_path: Path,
+) -> None:
+    """GAME-STORY-001-S2: Successfully create an Intermediate game with 16×16 board."""
+    # GIVEN
+    db_path = tmp_path / "games.db"
+    repo = GameRepository(db_path)
+
+    def get_test_repo():
+        return repo
+
+    app.dependency_overrides[get_repository] = get_test_repo
+    client = TestClient(app)
+
+    try:
+        # WHEN
+        response = client.post("/games", json={"difficulty": "Intermediate"})
+
+        # THEN
+        assert response.status_code == 201
+        data = response.json()
+        assert data["status"] == "new"
+        assert data["difficulty"] == "Intermediate"
+        assert data["board"]["rows"] == 16
+        assert data["board"]["cols"] == 16
+        assert len(data["board"]["cells"]) == 256
+
+        # Verify cells contain only position and state
+        for cell in data["board"]["cells"]:
+            assert "has_mine" not in cell
+            assert "adjacent" not in cell
+    finally:
+        app.dependency_overrides.clear()
