@@ -54,7 +54,7 @@ test('GAME-STORY-001-S1: select Beginner, navigate to game, and display 9x9 grid
   })
 
   // Verify the board is displayed with exactly 81 cells
-  const cells = screen.getAllByRole('button', { name: '' })
+  const cells = await screen.findAllByRole('button', { name: '' })
   expect(cells).toHaveLength(81)
 
   // Verify all cells are unrevealed (no numbers shown)
@@ -106,7 +106,7 @@ test('GAME-STORY-001-S2: select Intermediate, navigate to game, and display 16x1
     expect(window.location.pathname).toBe(`/game/${gameId}`)
   })
 
-  const cells = screen.getAllByRole('button', { name: '' })
+  const cells = await screen.findAllByRole('button', { name: '' })
   expect(cells).toHaveLength(256)
 
   vi.unstubAllGlobals()
@@ -150,7 +150,7 @@ test('GAME-STORY-001-S3: select Expert, navigate to game, and display 16x30 grid
     expect(window.location.pathname).toBe(`/game/${gameId}`)
   })
 
-  const cells = screen.getAllByRole('button', { name: '' })
+  const cells = await screen.findAllByRole('button', { name: '' })
   expect(cells).toHaveLength(480)
 
   vi.unstubAllGlobals()
