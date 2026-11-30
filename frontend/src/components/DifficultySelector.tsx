@@ -28,7 +28,7 @@ export default function DifficultySelector() {
       }
 
       const game = await response.json()
-      navigate(`/game/${game.id}`)
+      navigate(`/game/${game.id}`, { state: game })
     } catch (err) {
       console.error('Error creating game:', err)
       setError('An error occurred. Please try again.')
