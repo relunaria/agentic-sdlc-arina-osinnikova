@@ -30,6 +30,7 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
   const [currentGameState, setCurrentGameState] = useState<GameState>(gameState)
   const [inFlightCell, setInFlightCell] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [locked, setLocked] = useState(false)
   const { board } = currentGameState
   const apiUrl = import.meta.env.VITE_API_URL || ''
 
@@ -57,6 +58,7 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
         setError(null)
       } else {
         setError(await errorMessage(response))
+        if (response.status === 409) setLocked(true)
       }
     } catch {
       setError(SERVER_UNAVAILABLE)
@@ -103,7 +105,7 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
             data-state={cell.state}
             data-exploded={cell.has_mine && cell.state === 'revealed' ? 'true' : undefined}
             key={cellKey}
-            disabled={isOver || isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
+            disabled={isOver || locked || isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
             onClick={() => handleCellClick(cell)}
           >
             {cell.has_mine ? '💣' : cell.state === 'revealed' && cell.adjacent ? cell.adjacent : ''}

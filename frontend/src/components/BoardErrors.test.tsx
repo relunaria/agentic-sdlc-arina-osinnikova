@@ -44,3 +44,10 @@ test('GAME-FE-004.1-S2: 404 shows the detail message from the backend', async ()
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Game not found')
 })
+
+test('GAME-FE-004.1-S3: 409 shows the detail message and locks the board', async () => {
+  await clickFirstCell(() => respond(409, { detail: 'Game already finished' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Game already finished')
+  for (const cell of screen.getAllByRole('button')) expect(cell).toBeDisabled()
+})
