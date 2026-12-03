@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ErrorBanner, { SERVER_UNAVAILABLE, errorMessage } from './ErrorBanner'
 
 interface Cell {
   row: number
@@ -28,6 +29,8 @@ interface BoardProps {
 export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: BoardProps) {
   const [currentGameState, setCurrentGameState] = useState<GameState>(gameState)
   const [inFlightCell, setInFlightCell] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [locked, setLocked] = useState(false)
   const { board } = currentGameState
   const apiUrl = import.meta.env.VITE_API_URL || ''
 
@@ -52,9 +55,13 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
       if (response.ok) {
         const updatedGameState = await response.json()
         setCurrentGameState(updatedGameState)
+        setError(null)
+      } else {
+        setError(await errorMessage(response))
+        if (response.status === 409) setLocked(true)
       }
-    } catch (err) {
-      console.error('Error revealing cell:', err)
+    } catch {
+      setError(SERVER_UNAVAILABLE)
     } finally {
       setInFlightCell(null)
     }
@@ -64,6 +71,7 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
 
   return (
     <div className="game">
+      <ErrorBanner message={error} />
       {isOver && (
         <div className={`banner banner-${currentGameState.status}`} role="status">
           <span>{currentGameState.status === 'won' ? 'You Win!' : 'Game Over'}</span>
@@ -97,7 +105,7 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
             data-state={cell.state}
             data-exploded={cell.has_mine && cell.state === 'revealed' ? 'true' : undefined}
             key={cellKey}
-            disabled={isOver || isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
+            disabled={isOver || locked || isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
             onClick={() => handleCellClick(cell)}
           >
             {cell.has_mine ? '💣' : cell.state === 'revealed' && cell.adjacent ? cell.adjacent : ''}
