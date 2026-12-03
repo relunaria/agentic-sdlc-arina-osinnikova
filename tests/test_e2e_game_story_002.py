@@ -21,3 +21,10 @@ def test_game_story_002_s1_resume_returns_state_left(client):
 
     assert response.status_code == 200
     assert response.json() == left
+
+
+def test_game_story_002_s2_unknown_game_returns_404(client):
+    response = client.get("/games/nonexistent-id")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Game not found"}
