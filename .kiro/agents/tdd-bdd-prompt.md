@@ -98,7 +98,7 @@ Tests run inside Docker (image `kata-tests` from Module 4). The `postToolUse` ho
 docker run --rm -v "$(pwd)":/app -w /app kata-tests pytest tests/ -v --tb=short
 ```
 
-To run one test while it is RED: add `-k <test_name>`. If you add a dependency to `requirements.txt` (e.g. `fastapi`, `httpx`), rebuild the image first: `docker build -t kata-tests .`
+To run one test while it is RED: add `-k <test_name>`. If you add a dependency to `requirements.txt` (e.g. `fastapi`, `httpx`), rebuild the image first: `docker build --target test -t kata-tests .`
 
 ## Execution Order
 

@@ -96,7 +96,7 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 - [§7.2 Runtime Environment](../architecture/07-deployment-view.md)
 - [ADR-001 Technology Stack](../architecture/09-architecture-decisions.md)
 
-**Description:** The project ships a Dockerfile based on `python:3.12-slim` that installs dependencies from `requirements.txt` and runs the full pytest suite as the container's CMD (`pytest`). The image is built with `docker build -t kata-tests .` and executed with `docker run --rm kata-tests`. No server process (uvicorn) is started; the container exists solely to run tests.
+**Description:** The project ships a Dockerfile based on `python:3.12-slim` that installs dependencies from `requirements.txt` and runs the full pytest suite as the container's CMD (`pytest`). The image is built with `docker build --target test -t kata-tests .` and executed with `docker run --rm kata-tests`. No server process (uvicorn) is started; the container exists solely to run tests.
 
 #### SCENARIO 1: docker build succeeds
 
@@ -106,7 +106,7 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 * the repository contains a `Dockerfile`, `requirements.txt`, `src/`, and `tests/`
 
 **WHEN**
-* `docker build -t kata-tests .` is executed
+* `docker build --target test -t kata-tests .` is executed
 
 **THEN**
 * the build exits with code 0
@@ -136,7 +136,7 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 * a package imported by the source code is omitted from `requirements.txt`
 
 **WHEN**
-* `docker build -t kata-tests .` is executed, then `docker run --rm kata-tests` is executed
+* `docker build --target test -t kata-tests .` is executed, then `docker run --rm kata-tests` is executed
 
 **THEN**
 * `docker build` exits with code 0 (the missing package does not affect the build step)
