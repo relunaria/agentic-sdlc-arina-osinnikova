@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from minesweeper.game_session import GameSession
+from minesweeper.game_session import GameNotFound, GameSession
 from minesweeper.persistence import GameRepository
 
 
@@ -22,3 +22,8 @@ def test_game_be_002_2_s1_get_game_returns_stored_state(repo):
     assert game["difficulty"] == stored["difficulty"]
     assert game["status"] == stored["status"]
     assert game["board"] == json.loads(stored["board"])
+
+
+def test_game_be_002_2_s2_get_game_unknown_raises(repo):
+    with pytest.raises(GameNotFound):
+        GameSession(repo).get_game("unknown")
