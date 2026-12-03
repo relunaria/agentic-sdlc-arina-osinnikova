@@ -67,3 +67,22 @@ test('GAME-STORY-003-S1: after winning, Play again creates a new game with the s
   await waitFor(() => expect(window.location.pathname).toBe('/game/g-2'))
   expect(await screen.findAllByRole('button', { name: '' })).toHaveLength(81)
 })
+
+test('GAME-STORY-003-S2: after losing, Play again creates a new game with the same difficulty', async () => {
+  // GIVEN
+  const { user, fetchMock } = await finishGame(
+    'Expert',
+    game('g-1', 'Expert', 'lost', [0, 0]),
+    game('g-2', 'Expert', 'new'),
+  )
+
+  // WHEN
+  await user.click(screen.getByRole('button', { name: /play again/i }))
+
+  // THEN
+  const [url, options] = fetchMock.mock.calls[2]
+  expect(url).toBe('/games')
+  expect(JSON.parse(options.body)).toEqual({ difficulty: 'Expert' })
+  await waitFor(() => expect(window.location.pathname).toBe('/game/g-2'))
+  await waitFor(() => expect(screen.getAllByRole('button', { name: '' })).toHaveLength(480))
+})
