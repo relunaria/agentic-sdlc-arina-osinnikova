@@ -55,3 +55,10 @@ test('GAME-STORY-004-S3: 409 shows Game already finished and the board is non-in
   expect(await screen.findByRole('alert')).toHaveTextContent('Game already finished')
   for (const cell of screen.getAllByRole('button', { name: '' })) expect(cell).toBeDisabled()
 })
+
+test('GAME-STORY-004-S4: 422 shows Invalid coordinates and the board stays usable', async () => {
+  const cells = await revealWith(() => respond(422, { detail: 'Invalid coordinates' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Invalid coordinates')
+  expect(cells[1]).toBeEnabled()
+})
