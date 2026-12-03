@@ -90,6 +90,10 @@ class GameSession:
 
         board_data = json.loads(game_data["board"])
 
+        # Validate coordinates
+        if row < 0 or row >= board_data["rows"] or col < 0 or col >= board_data["cols"]:
+            raise InvalidMove(f"Invalid coordinates: ({row}, {col})")
+
         # Convert board data to Board object
         cells = [
             Cell(
@@ -169,5 +173,11 @@ class GameNotFound(Exception):  # noqa: N818
 
 class GameFinished(Exception):  # noqa: N818
     """Raised when trying to reveal on a finished game."""
+
+    pass  # noqa: N818
+
+
+class InvalidMove(Exception):  # noqa: N818
+    """Raised when making an invalid move (e.g. out of bounds)."""
 
     pass  # noqa: N818

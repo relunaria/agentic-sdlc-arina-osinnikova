@@ -9,7 +9,12 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from minesweeper.game_session import GameFinished, GameNotFound, GameSession
+from minesweeper.game_session import (
+    GameFinished,
+    GameNotFound,
+    GameSession,
+    InvalidMove,
+)
 from minesweeper.persistence import GameRepository
 
 app = FastAPI(title="Minesweeper API")
@@ -111,7 +116,7 @@ def reveal_cell(
 ):
     """Reveal a cell on the game board."""
     try:
-        # Validate coordinates are within reasonable bounds
+        # Validate coordinates are within reasonable bounds (negative check)
         if request.row < 0 or request.col < 0:
             raise HTTPException(status_code=422, detail="Invalid coordinates")
 
@@ -121,8 +126,10 @@ def reveal_cell(
         raise HTTPException(status_code=404, detail="Game not found") from e
     except GameFinished as e:
         raise HTTPException(status_code=409, detail="Game already finished") from e
+    except InvalidMove as e:
+        raise HTTPException(status_code=422, detail="Invalid coordinates") from e
     except Exception as e:
-        # Check if it's an invalid move (out of bounds)
+        # Check if it's another type of invalid move
         if "Invalid coordinates" in str(e) or "out of bounds" in str(e):
             raise HTTPException(status_code=422, detail="Invalid coordinates") from e
         raise

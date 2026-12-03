@@ -249,3 +249,60 @@ def test_reveal_be_001_1_s2_game_not_found_returns_404() -> None:
     data = response.json()
     assert data["detail"] == "Game not found"
     app.dependency_overrides.clear()
+
+
+def test_reveal_be_001_1_s3_game_finished_returns_409() -> None:
+    """REVEAL-BE-001.1-S3: GameFinished exception maps to 409."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+    client = TestClient(app)
+
+    # Create a game and manually set it to finished status
+    response = client.post("/games", json={"difficulty": "Beginner"})
+    game_id = response.json()["id"]
+
+    # Manually set the game status to "won" in the fake repo
+    game_data = fake_repo.load(game_id)
+    import json
+
+    board_data = json.loads(game_data["board"])
+    fake_repo.save(
+        {
+            "id": game_id,
+            "difficulty": "Beginner",
+            "status": "won",
+            "board": json.dumps(board_data),
+        }
+    )
+
+    # WHEN
+    response = client.post(f"/games/{game_id}/reveal", json={"row": 0, "col": 0})
+
+    # THEN
+    assert response.status_code == 409
+    data = response.json()
+    assert data["detail"] == "Game already finished"
+    app.dependency_overrides.clear()
+
+
+def test_reveal_be_001_1_s4_invalid_coordinates_returns_422() -> None:
+    """REVEAL-BE-001.1-S4: Invalid coordinates (out of bounds) returns 422."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+    client = TestClient(app)
+
+    # Create a game first (9x9 board)
+    response = client.post("/games", json={"difficulty": "Beginner"})
+    game_id = response.json()["id"]
+
+    # WHEN - try to reveal at out of bounds coordinates
+    # (row=9, col=9 - 0-indexed so out of bounds)
+    response = client.post(f"/games/{game_id}/reveal", json={"row": 9, "col": 9})
+
+    # THEN
+    assert response.status_code == 422
+    data = response.json()
+    assert data["detail"] == "Invalid coordinates"
+    app.dependency_overrides.clear()
