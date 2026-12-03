@@ -3,7 +3,7 @@
 import os
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -79,9 +79,20 @@ STATIC_DIR = os.environ.get("STATIC_DIR")
 if STATIC_DIR:
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+    # Mount assets directory with correct content types
+    assets_dir = os.path.join(STATIC_DIR, "assets")
+    if os.path.isdir(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
     @app.get("/{full_path:path}")
-    async def catch_all():
+    async def catch_all(request: Request):
         """SPA fallback: return index.html for any unknown route."""
+        # Check if file exists in STATIC_DIR (for assets not under /assets path)
+        requested_path = os.path.join(STATIC_DIR, os.path.basename(request.url.path))
+        if os.path.isfile(requested_path):
+            return FileResponse(requested_path)
+
+        # Otherwise return index.html for SPA routes
         index_file = os.path.join(STATIC_DIR, "index.html")
         if os.path.exists(index_file):
             return FileResponse(index_file)

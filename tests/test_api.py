@@ -152,3 +152,42 @@ def test_infra_app_s2_spa_fallback_for_game_routes(tmp_path: Path, monkeypatch) 
     # THEN for API route
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_infra_app_s3_assets_serve_correct_content_type(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """INFRA-APP-S3: Assets return JS content type; missing files return 404."""
+    # GIVEN
+    index_file = tmp_path / "index.html"
+    index_file.write_text("<html><body>App</body></html>")
+
+    # Create assets directory and app.js
+    assets_dir = tmp_path / "assets"
+    assets_dir.mkdir()
+    app_js = assets_dir / "app.js"
+    app_js.write_text("console.log('Hello');")
+
+    monkeypatch.setenv("STATIC_DIR", str(tmp_path))
+
+    import importlib
+
+    import minesweeper.api as api_module
+
+    importlib.reload(api_module)
+
+    client = TestClient(api_module.app)
+
+    # WHEN for JS asset
+    response = client.get("/assets/app.js")
+
+    # THEN for asset
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/javascript")
+    assert "console.log('Hello');" in response.text
+
+    # WHEN for missing asset
+    response = client.get("/assets/missing.js")
+
+    # THEN for missing file
+    assert response.status_code == 404
