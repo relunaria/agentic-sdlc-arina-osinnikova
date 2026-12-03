@@ -21,9 +21,11 @@ interface GameState {
 
 interface BoardProps {
   gameState: GameState
+  onPlayAgain?: (difficulty: string) => void
+  onChangeDifficulty?: () => void
 }
 
-export default function Board({ gameState }: BoardProps) {
+export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: BoardProps) {
   const [currentGameState, setCurrentGameState] = useState<GameState>(gameState)
   const [inFlightCell, setInFlightCell] = useState<string | null>(null)
   const { board } = currentGameState
@@ -62,11 +64,21 @@ export default function Board({ gameState }: BoardProps) {
 
   return (
     <div className="game">
-      {currentGameState.status === 'lost' && (
-        <div className="banner banner-lost" role="status">Game Over</div>
-      )}
-      {currentGameState.status === 'won' && (
-        <div className="banner banner-won" role="status">You Win!</div>
+      {isOver && (
+        <div className={`banner banner-${currentGameState.status}`} role="status">
+          <span>{currentGameState.status === 'won' ? 'You Win!' : 'Game Over'}</span>
+          <span className="banner-difficulty">{currentGameState.difficulty}</span>
+          {onPlayAgain && (
+            <button className="banner-action" onClick={() => onPlayAgain(currentGameState.difficulty)}>
+              Play again
+            </button>
+          )}
+          {onChangeDifficulty && (
+            <button className="banner-action" onClick={onChangeDifficulty}>
+              Change difficulty
+            </button>
+          )}
+        </div>
       )}
     <div
       className="board"
