@@ -38,3 +38,9 @@ test('GAME-FE-004.1-S1: network error shows Server unavailable and the board sta
   expect(screen.getAllByRole('button')).toHaveLength(4)
   expect(cells[0]).toBeEnabled()
 })
+
+test('GAME-FE-004.1-S2: 404 shows the detail message from the backend', async () => {
+  await clickFirstCell(() => respond(404, { detail: 'Game not found' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Game not found')
+})

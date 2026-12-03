@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import ErrorBanner, { SERVER_UNAVAILABLE } from './ErrorBanner'
+import ErrorBanner, { SERVER_UNAVAILABLE, errorMessage } from './ErrorBanner'
 
 interface Cell {
   row: number
@@ -55,6 +55,8 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
         const updatedGameState = await response.json()
         setCurrentGameState(updatedGameState)
         setError(null)
+      } else {
+        setError(await errorMessage(response))
       }
     } catch {
       setError(SERVER_UNAVAILABLE)
