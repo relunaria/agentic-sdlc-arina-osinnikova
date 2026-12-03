@@ -15,7 +15,7 @@ For EVERY scenario, follow this exact sequence:
 
 ## Project Context
 
-- Kata: Minesweeper web app. Backend is a Python FastAPI modular monolith in `src/minesweeper/` (see `architecture/05-building-block-view.md`).
+- Kata: Minesweeper web app. Backend is a Python FastAPI modular monolith in `src/minesweeper/` (see `docs/architecture/05-building-block-view.md`).
 - User stories with scenario IDs are in `docs/user-stories/`. Implement the BE sub-stories of a story in the order of its "Implementation Order" section, or in the order given in the GitHub issue.
 - The React + TypeScript frontend lives in `frontend/` (Vite, Vitest, React Testing Library, react-router-dom). FE sub-stories ARE in scope.
 
