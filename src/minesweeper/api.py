@@ -1,6 +1,10 @@
 """API Layer - FastAPI routers and endpoints."""
 
+import logging
 import os
+import re
+import sys
+import time
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -27,6 +31,33 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+access_logger = logging.getLogger("minesweeper.access")
+if not access_logger.handlers:
+    access_logger.addHandler(logging.StreamHandler(sys.stdout))
+    access_logger.setLevel(logging.INFO)
+
+GAME_ID_IN_PATH = re.compile(r"^/games/([^/]+)")
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    """Structured request log (§8.6): one line per request, game_id on game routes."""
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = (time.perf_counter() - start) * 1000
+    parts = [
+        f"method={request.method}",
+        f"path={request.url.path}",
+        f"status={response.status_code}",
+        f"duration_ms={duration_ms:.1f}",
+    ]
+    match = GAME_ID_IN_PATH.match(request.url.path)
+    if match:
+        parts.append(f"game_id={match.group(1)}")
+    access_logger.info(" ".join(parts))
+    return response
 
 
 def get_repository():
