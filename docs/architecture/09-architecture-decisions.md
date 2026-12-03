@@ -48,7 +48,7 @@ The backend is organized as a modular monolith: a single deployable unit with cl
 
 ## ADR-003: Separate Frontend and Backend Deployment
 
-**Status:** Accepted
+**Status:** Superseded by ADR-009
 
 **Context:**
 The frontend and backend have different deployment cycles and hosting requirements. Frontend is static assets; backend requires a Python runtime.
@@ -166,3 +166,29 @@ Map domain exceptions (GameNotFound, GameFinished, InvalidMove) to HTTP errors (
 *Previous chapter: 8. Cross-Cutting Concepts*
 
 *Next chapter: 10. Quality Requirements*
+
+## ADR-009: Single Multi-Stage Docker Image for Local Delivery
+
+**Status:** Accepted (supersedes ADR-003)
+
+**Context:**
+The course project is graded by running `docker build && docker run` locally. Separate hosting for the frontend (static host) and the backend (PaaS) cannot be verified with a single command, and the test pipeline from Module 4 already builds a Docker image.
+
+**Decision:**
+One multi-stage `Dockerfile`:
+- `frontend` stage builds the React app with Vite;
+- `test` stage runs pytest (`docker build --target test -t kata-tests .`), used by CI and the pre-commit hook;
+- `app` stage (default) copies the built frontend into the Python image, and FastAPI serves it from `STATIC_DIR` with an SPA fallback next to the REST API (`docker build -t minesweeper . && docker run -p 8000:8000 minesweeper`).
+
+**Rationale:**
+- One command starts the whole game, as the course requires
+- Frontend and backend share one origin, so CORS is no longer needed in production
+- Tests and the app come from the same base image, so they run against the same dependencies
+
+**Alternatives Considered:**
+- Docker Compose with separate frontend and backend containers: rejected as more moving parts for a single-player kata
+- Separate static hosting (ADR-003): rejected because it cannot be verified with `docker run`
+
+**Consequences:**
+- Positive: single command to build and run; same-origin API calls
+- Trade-off: the image includes a Node build stage, so builds are slower; the SQLite file lives in `/data` inside the container unless a volume is mounted (`-v minesweeper-data:/data`)
