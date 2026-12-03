@@ -102,3 +102,13 @@ def test_reveal_story_001_s4_out_of_bounds_returns_422(client, repo):
     assert response.status_code == 422
     assert response.json() == {"detail": "Invalid coordinates"}
     assert repo.load(game["id"])["status"] == "new"
+
+
+def test_reveal_story_001_s5_unknown_game_returns_404(client):
+    """REVEAL-STORY-001-S5: Reveal on an unknown game id returns 404."""
+    # GIVEN / WHEN
+    response = client.post("/games/nonexistent-id/reveal", json={"row": 0, "col": 0})
+
+    # THEN
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Game not found"}
