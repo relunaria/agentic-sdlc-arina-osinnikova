@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from minesweeper.game_session import GameSession
@@ -69,3 +71,18 @@ def create_game(
 def health():
     """Health check endpoint."""
     return {"status": "ok"}
+
+
+# Static files serving for React app
+STATIC_DIR = os.environ.get("STATIC_DIR")
+
+if STATIC_DIR:
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @app.get("/{full_path:path}")
+    async def catch_all():
+        """SPA fallback: return index.html for any unknown route."""
+        index_file = os.path.join(STATIC_DIR, "index.html")
+        if os.path.exists(index_file):
+            return FileResponse(index_file)
+        return {"detail": "Not found"}

@@ -89,3 +89,66 @@ def test_game_be_001_1_s2_invalid_difficulty_returns_422() -> None:
         assert call_count[0] == 0
     finally:
         app.dependency_overrides.clear()
+
+
+# INFRA-APP tests: serving static files (React app)
+
+
+def test_infra_app_s1_static_root_returns_index_html(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """INFRA-APP-S1: GET / returns 200 with index.html when STATIC_DIR is set."""
+    # GIVEN
+    # Create index.html directly in tmp_path (STATIC_DIR points to this folder)
+    index_file = tmp_path / "index.html"
+    index_file.write_text("<html><body>Minesweeper</body></html>")
+
+    # Set STATIC_DIR env var using monkeypatch
+    monkeypatch.setenv("STATIC_DIR", str(tmp_path))
+
+    # Import and build the app after env is set
+    import importlib
+
+    import minesweeper.api as api_module
+
+    importlib.reload(api_module)
+
+    client = TestClient(api_module.app)
+
+    # WHEN
+    response = client.get("/")
+
+    # THEN
+    assert response.status_code == 200
+    assert "<html><body>Minesweeper</body></html>" in response.text
+
+
+def test_infra_app_s2_spa_fallback_for_game_routes(tmp_path: Path, monkeypatch) -> None:
+    """INFRA-APP-S2: GET /game/abc returns index.html while API endpoints still work."""
+    # GIVEN
+    index_file = tmp_path / "index.html"
+    index_file.write_text("<html><body>Minesweeper SPA</body></html>")
+
+    monkeypatch.setenv("STATIC_DIR", str(tmp_path))
+
+    import importlib
+
+    import minesweeper.api as api_module
+
+    importlib.reload(api_module)
+
+    client = TestClient(api_module.app)
+
+    # WHEN for SPA route
+    response = client.get("/game/abc")
+
+    # THEN for SPA fallback
+    assert response.status_code == 200
+    assert "Minesweeper SPA" in response.text
+
+    # WHEN for API route (should not be caught by fallback)
+    response = client.get("/health")
+
+    # THEN for API route
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
