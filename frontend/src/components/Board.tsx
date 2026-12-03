@@ -58,7 +58,16 @@ export default function Board({ gameState }: BoardProps) {
     }
   }
 
+  const isOver = currentGameState.status === 'lost' || currentGameState.status === 'won'
+
   return (
+    <div className="game">
+      {currentGameState.status === 'lost' && (
+        <div className="banner banner-lost" role="status">Game Over</div>
+      )}
+      {currentGameState.status === 'won' && (
+        <div className="banner banner-won" role="status">You Win!</div>
+      )}
     <div
       className="board"
       style={{
@@ -74,14 +83,16 @@ export default function Board({ gameState }: BoardProps) {
           <button
             className="cell"
             data-state={cell.state}
+            data-exploded={cell.has_mine && cell.state === 'revealed' ? 'true' : undefined}
             key={cellKey}
-            disabled={isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
+            disabled={isOver || isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
             onClick={() => handleCellClick(cell)}
           >
-            {cell.state === 'revealed' && cell.adjacent ? cell.adjacent : ''}
+            {cell.has_mine ? '💣' : cell.state === 'revealed' && cell.adjacent ? cell.adjacent : ''}
           </button>
         )
       })}
+    </div>
     </div>
   )
 }
