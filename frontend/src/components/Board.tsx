@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ErrorBanner, { SERVER_UNAVAILABLE } from './ErrorBanner'
 
 interface Cell {
   row: number
@@ -28,6 +29,7 @@ interface BoardProps {
 export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: BoardProps) {
   const [currentGameState, setCurrentGameState] = useState<GameState>(gameState)
   const [inFlightCell, setInFlightCell] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const { board } = currentGameState
   const apiUrl = import.meta.env.VITE_API_URL || ''
 
@@ -52,9 +54,10 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
       if (response.ok) {
         const updatedGameState = await response.json()
         setCurrentGameState(updatedGameState)
+        setError(null)
       }
-    } catch (err) {
-      console.error('Error revealing cell:', err)
+    } catch {
+      setError(SERVER_UNAVAILABLE)
     } finally {
       setInFlightCell(null)
     }
@@ -64,6 +67,7 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
 
   return (
     <div className="game">
+      <ErrorBanner message={error} />
       {isOver && (
         <div className={`banner banner-${currentGameState.status}`} role="status">
           <span>{currentGameState.status === 'won' ? 'You Win!' : 'Game Over'}</span>
