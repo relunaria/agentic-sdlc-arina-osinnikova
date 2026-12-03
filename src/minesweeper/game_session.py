@@ -77,6 +77,10 @@ class GameSession:
 
         return game_state
 
+    def get_game(self, game_id: str) -> dict[str, Any]:
+        game = self.persistence.load(game_id)
+        return {**game, "board": json.loads(game["board"])}
+
     def reveal(self, game_id: str, row: int, col: int) -> dict[str, Any]:
         """Reveal a cell on the game board.
 
