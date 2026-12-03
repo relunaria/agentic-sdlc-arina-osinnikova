@@ -73,6 +73,7 @@ export default function Board({ gameState }: BoardProps) {
         return (
           <button
             className="cell"
+            data-state={cell.state}
             key={cellKey}
             disabled={isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
             onClick={() => handleCellClick(cell)}

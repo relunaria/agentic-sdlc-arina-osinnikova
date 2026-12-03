@@ -78,3 +78,11 @@ h1 {
 .board .cell:hover:not(:disabled) {
   background: #f9fafb;
 }
+
+.board .cell[data-state='revealed'] {
+  background: #f9fafb;
+  box-shadow: none;
+  cursor: default;
+}
+
+.board .cell[data-state='revealed'][data-adjacent='1'] { color: #2563eb; }
