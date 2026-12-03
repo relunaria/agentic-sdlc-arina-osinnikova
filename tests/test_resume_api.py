@@ -1,3 +1,5 @@
+import logging
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -33,3 +35,34 @@ def test_game_be_002_1_s2_unknown_returns_404(client):
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Game not found"}
+
+
+class _Collect(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.lines = []
+
+    def emit(self, record):
+        self.lines.append(record.getMessage())
+
+
+def test_game_infra_002_4_s1_get_is_logged_with_game_id(client):
+    game_id = client.post("/games", json={"difficulty": "Beginner"}).json()["id"]
+    logger = logging.getLogger("minesweeper.access")
+    handler = _Collect()
+    logger.addHandler(handler)
+    try:
+        client.get(f"/games/{game_id}")
+    finally:
+        logger.removeHandler(handler)
+
+    assert len(handler.lines) == 1
+    line = handler.lines[0]
+    for part in (
+        "method=GET",
+        f"path=/games/{game_id}",
+        "status=200",
+        "duration_ms=",
+        f"game_id={game_id}",
+    ):
+        assert part in line
