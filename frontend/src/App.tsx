@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, useParams, useLocation, useNavigate } from 'react-router-dom'
 import DifficultySelector from './components/DifficultySelector'
 import Board from './components/Board'
@@ -22,8 +23,29 @@ function GamePage() {
   const { id } = useParams<{ id: string }>()
   const location = useLocation()
   const navigate = useNavigate()
-  const gameState = (location.state as GameState) || null
   const apiUrl = import.meta.env.VITE_API_URL || ''
+  const stateGame = location.state as GameState | null
+  const fromState = stateGame && stateGame.id === id ? stateGame : null
+  const [loaded, setLoaded] = useState<GameState | null>(null)
+  const [notFound, setNotFound] = useState(false)
+
+  useEffect(() => {
+    if (fromState || !id) return
+    let cancelled = false
+    setNotFound(false)
+    fetch(`${apiUrl}/games/${id}`)
+      .then(async (response) => {
+        if (cancelled) return
+        if (response.ok) setLoaded(await response.json())
+        else setNotFound(true)
+      })
+      .catch(() => {
+        if (!cancelled) setNotFound(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [id, fromState, apiUrl])
 
   async function playAgain(difficulty: string) {
     const response = await fetch(`${apiUrl}/games`, {
@@ -36,8 +58,14 @@ function GamePage() {
     navigate(`/game/${game.id}`, { state: game })
   }
 
-  if (!gameState || !id) {
+  const gameState = fromState ?? (loaded && loaded.id === id ? loaded : null)
+
+  if (notFound) {
     return <div>Game not found</div>
+  }
+
+  if (!gameState) {
+    return <div>Loading…</div>
   }
 
   return (
