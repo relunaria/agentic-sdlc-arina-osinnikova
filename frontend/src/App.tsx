@@ -61,7 +61,12 @@ function GamePage() {
   const gameState = fromState ?? (loaded && loaded.id === id ? loaded : null)
 
   if (notFound) {
-    return <div>Game not found</div>
+    return (
+      <div className="not-found">
+        <p>Game not found</p>
+        <button onClick={() => navigate('/')}>New game</button>
+      </div>
+    )
   }
 
   if (!gameState) {

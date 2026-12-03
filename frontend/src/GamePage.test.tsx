@@ -37,3 +37,14 @@ test('GAME-FE-002.1-S1: valid URL loads the game and renders the board', async (
   expect(container.querySelectorAll('[data-state="hidden"]')).toHaveLength(72)
   expect(screen.queryByText(/select difficulty/i)).toBeNull()
 })
+
+test('GAME-FE-002.1-S2: unknown URL shows Game not found and a New game button', async () => {
+  openUrl('/game/unknown-id', () => respond(404, { detail: 'Game not found' }))
+  const user = userEvent.setup()
+
+  expect(await screen.findByText('Game not found')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: /new game/i }))
+
+  expect(window.location.pathname).toBe('/')
+  expect(screen.getByText(/select difficulty/i)).toBeInTheDocument()
+})
