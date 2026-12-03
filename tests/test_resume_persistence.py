@@ -46,3 +46,7 @@ def test_game_infra_002_2_s1_load_returns_full_board(repo):
     assert (board["rows"], board["cols"]) == (9, 9)
     assert len(board["cells"]) == 81
     assert sum(c["state"] == "revealed" for c in board["cells"]) == 10
+
+
+def test_game_infra_002_2_s2_load_unknown_returns_none(repo):
+    assert repo.load("unknown") is None
