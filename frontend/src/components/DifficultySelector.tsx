@@ -37,7 +37,7 @@ export default function DifficultySelector() {
   }
 
   return (
-    <div>
+    <div className="difficulty">
       <h1>Select Difficulty</h1>
       {error && <div data-testid="error-message">{error}</div>}
       <button

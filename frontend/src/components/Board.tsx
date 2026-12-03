@@ -26,6 +26,7 @@ export default function Board({ gameState }: BoardProps) {
 
   return (
     <div
+      className="board"
       style={{
         display: 'grid',
         gridTemplateColumns: `repeat(${board.cols}, 1fr)`,
@@ -34,6 +35,7 @@ export default function Board({ gameState }: BoardProps) {
     >
       {board.cells.map((cell) => (
         <button
+          className="cell"
           key={`${cell.row}-${cell.col}`}
           onClick={() => {
             // Handler will be implemented in next scenario
