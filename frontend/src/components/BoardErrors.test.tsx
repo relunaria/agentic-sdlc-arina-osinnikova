@@ -51,3 +51,10 @@ test('GAME-FE-004.1-S3: 409 shows the detail message and locks the board', async
   expect(await screen.findByRole('alert')).toHaveTextContent('Game already finished')
   for (const cell of screen.getAllByRole('button')) expect(cell).toBeDisabled()
 })
+
+test('GAME-FE-004.1-S4: 422 shows the detail message and the board stays usable', async () => {
+  const cells = await clickFirstCell(() => respond(422, { detail: 'Invalid coordinates' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Invalid coordinates')
+  expect(cells[1]).toBeEnabled()
+})
