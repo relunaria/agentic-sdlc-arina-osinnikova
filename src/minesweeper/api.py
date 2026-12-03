@@ -139,6 +139,18 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/games/{game_id}")
+def get_game(
+    game_id: str,
+    session: Annotated[GameSession, Depends(get_game_session)],
+):
+    try:
+        game = session.get_game(game_id)
+    except GameNotFound as e:
+        raise HTTPException(status_code=404, detail="Game not found") from e
+    return _map_game_to_dto(game)
+
+
 @app.post("/games/{game_id}/reveal", status_code=200)
 def reveal_cell(
     game_id: str,

@@ -108,7 +108,7 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
             disabled={isOver || locked || isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
             onClick={() => handleCellClick(cell)}
           >
-            {cell.has_mine ? '💣' : cell.state === 'revealed' && cell.adjacent ? cell.adjacent : ''}
+            {cell.has_mine ? '💣' : cell.state === 'flagged' ? '🚩' : cell.state === 'revealed' && cell.adjacent ? cell.adjacent : ''}
           </button>
         )
       })}
