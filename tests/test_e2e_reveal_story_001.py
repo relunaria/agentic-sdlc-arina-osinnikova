@@ -1,5 +1,6 @@
 """E2E tests for REVEAL-STORY-001: Reveal a cell (first click — safe)."""
 
+import json
 from dataclasses import replace
 
 import pytest
@@ -112,3 +113,21 @@ def test_reveal_story_001_s5_unknown_game_returns_404(client):
     # THEN
     assert response.status_code == 404
     assert response.json() == {"detail": "Game not found"}
+
+
+def test_reveal_infra_001_2_s1_first_reveal_persists_mines_and_status(client, repo):
+    """REVEAL-INFRA-001.2-S1: Updated game state is persisted after first reveal."""
+    # GIVEN
+    game = client.post("/games", json={"difficulty": "Beginner"}).json()
+
+    # WHEN
+    client.post(f"/games/{game['id']}/reveal", json={"row": 4, "col": 4})
+
+    # THEN
+    stored = repo.load(game["id"])
+    assert stored["status"] == "in_progress"
+    cells = json.loads(stored["board"])["cells"]
+    assert sum(c["has_mine"] for c in cells) == 10
+    assert any(c["adjacent"] > 0 for c in cells)
+    clicked = next(c for c in cells if (c["row"], c["col"]) == (4, 4))
+    assert clicked["state"] == "revealed"
