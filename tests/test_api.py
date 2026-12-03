@@ -232,3 +232,20 @@ def test_reveal_be_001_1_s1_valid_reveal_returns_200_with_dto() -> None:
     if hidden_cell:
         assert "has_mine" not in hidden_cell
     app.dependency_overrides.clear()
+
+
+def test_reveal_be_001_1_s2_game_not_found_returns_404() -> None:
+    """REVEAL-BE-001.1-S2: GameNotFound exception maps to 404."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+    client = TestClient(app)
+
+    # WHEN
+    response = client.post("/games/unknown/reveal", json={"row": 0, "col": 0})
+
+    # THEN
+    assert response.status_code == 404
+    data = response.json()
+    assert data["detail"] == "Game not found"
+    app.dependency_overrides.clear()
