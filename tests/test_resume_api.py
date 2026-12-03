@@ -26,3 +26,10 @@ def test_game_be_002_1_s1_get_returns_game_dto(client):
     assert (body["board"]["rows"], body["board"]["cols"]) == (9, 9)
     for cell in body["board"]["cells"]:
         assert set(cell) == {"row", "col", "state"}
+
+
+def test_game_be_002_1_s2_unknown_returns_404(client):
+    response = client.get("/games/unknown")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Game not found"}
