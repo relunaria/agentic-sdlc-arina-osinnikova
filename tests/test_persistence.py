@@ -25,6 +25,7 @@ def test_game_be_001_4_s1_persistence_save_load_round_trip(tmp_path: Path) -> No
     game_id = "abc"
     game_data = {
         "id": game_id,
+        "difficulty": "Beginner",
         "board": json.dumps(
             {
                 "rows": board.rows,
@@ -51,6 +52,7 @@ def test_game_be_001_4_s1_persistence_save_load_round_trip(tmp_path: Path) -> No
     # THEN
     assert loaded_game is not None
     assert loaded_game["id"] == game_id
+    assert loaded_game["difficulty"] == "Beginner"
     loaded_board_data = json.loads(loaded_game["board"])
     assert loaded_board_data["rows"] == 9
     assert loaded_board_data["cols"] == 9
@@ -63,10 +65,10 @@ def test_game_be_001_4_s1_persistence_save_load_round_trip(tmp_path: Path) -> No
     assert loaded_board_data["cells"][1]["state"] == "hidden"
 
 
-def test_game_be_001_4_s2_load_unknown_id_returns_none() -> None:
+def test_game_be_001_4_s2_load_unknown_id_returns_none(tmp_path: Path) -> None:
     """GAME-BE-001.4-S2: Load of an unknown id returns None without exception."""
     # GIVEN
-    repo = GameRepository(Path("test.db"))
+    repo = GameRepository(tmp_path / "games.db")
 
     # WHEN
     loaded_game = repo.load("unknown_id")

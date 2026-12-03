@@ -1,0 +1,53 @@
+"""E2E tests for REVEAL-STORY-001: Reveal a cell (first click — safe)."""
+
+from dataclasses import replace
+
+import pytest
+from fastapi.testclient import TestClient
+
+from minesweeper import game_session
+from minesweeper.api import app, get_repository
+from minesweeper.persistence import GameRepository
+
+# Fixed Beginner layout: a mine wall encloses the bottom-right pocket,
+# so the first click never wins the game, plus a mine column on the right.
+MINES = {(6, 6), (6, 7), (6, 8), (7, 6), (8, 6), (0, 8), (1, 8), (2, 8), (3, 8), (4, 8)}
+
+
+@pytest.fixture
+def repo(tmp_path):
+    return GameRepository(tmp_path / "games.db")
+
+
+@pytest.fixture
+def client(repo, monkeypatch):
+    def fixed_place_mines(board, count, safe_cell, rng):
+        cells = [replace(c, has_mine=(c.row, c.col) in MINES) for c in board.cells]
+        return replace(board, cells=cells)
+
+    monkeypatch.setattr(game_session, "place_mines", fixed_place_mines)
+    app.dependency_overrides[get_repository] = lambda: repo
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+def _cell(data, row, col):
+    return next(c for c in data["board"]["cells"] if (c["row"], c["col"]) == (row, col))
+
+
+def test_reveal_story_001_s1_first_click_reveals_cell_and_starts_game(client):
+    """REVEAL-STORY-001-S1: First click reveals the cell, status becomes in_progress."""
+    # GIVEN
+    game = client.post("/games", json={"difficulty": "Beginner"}).json()
+
+    # WHEN
+    response = client.post(f"/games/{game['id']}/reveal", json={"row": 4, "col": 4})
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "in_progress"
+    cell = _cell(data, 4, 4)
+    assert cell["state"] == "revealed"
+    assert isinstance(cell["adjacent"], int)
+    assert all("has_mine" not in c for c in data["board"]["cells"])
