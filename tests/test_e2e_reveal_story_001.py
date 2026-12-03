@@ -70,3 +70,21 @@ def test_reveal_story_001_s2_first_click_on_empty_cell_flood_fills(client):
     frontier = _cell(data, 0, 7)
     assert frontier["state"] == "revealed"
     assert frontier["adjacent"] == 2
+
+
+def test_reveal_story_001_s3_reveal_on_finished_game_returns_409(client, repo):
+    """REVEAL-STORY-001-S3: Reveal on an already-finished game returns 409."""
+    # GIVEN
+    game = client.post("/games", json={"difficulty": "Beginner"}).json()
+    client.post(f"/games/{game['id']}/reveal", json={"row": 4, "col": 4})
+    lost = client.post(f"/games/{game['id']}/reveal", json={"row": 0, "col": 8})
+    assert lost.json()["status"] == "lost"
+    stored_before = repo.load(game["id"])
+
+    # WHEN
+    response = client.post(f"/games/{game['id']}/reveal", json={"row": 5, "col": 5})
+
+    # THEN
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Game already finished"}
+    assert repo.load(game["id"]) == stored_before
