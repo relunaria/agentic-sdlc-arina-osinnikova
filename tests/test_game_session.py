@@ -195,3 +195,21 @@ def test_reveal_be_002_1_s1_revealing_a_mine_sets_status_lost(monkeypatch):
     # THEN
     assert result["status"] == "lost"
     assert repo.save_calls[-1]["status"] == "lost"
+
+
+def test_reveal_be_002_1_s2_revealing_last_safe_cell_sets_status_won(monkeypatch):
+    """REVEAL-BE-002.1-S2: Revealing the last safe cell sets status to won."""
+    # GIVEN: every cell is a mine except (0, 0) and (0, 1)
+    mines = {(r, c) for r in range(9) for c in range(9)} - {(0, 0), (0, 1)}
+    _fixed_mines(monkeypatch, mines)
+    repo = FakeRepository()
+    session = GameSession(repo)
+    game = session.create_game("Beginner")
+    session.reveal(game["id"], 0, 0)
+
+    # WHEN
+    result = session.reveal(game["id"], 0, 1)
+
+    # THEN
+    assert result["status"] == "won"
+    assert repo.save_calls[-1]["status"] == "won"
