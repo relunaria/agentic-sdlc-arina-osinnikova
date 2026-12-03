@@ -63,3 +63,21 @@ test('REVEAL-FE-002.1-S2: the mine that ended the game is visually distinct', as
   expect(exploded).toHaveLength(1)
   expect(exploded[0]).toHaveTextContent('💣')
 })
+
+test('REVEAL-FE-002.2-S1: win banner appears and the board is locked', async () => {
+  // GIVEN
+  const wonGame = game(
+    'won',
+    cells((row, col) =>
+      MINES.has(`${row}-${col}`) ? { has_mine: true } : { state: 'revealed', adjacent: 0 },
+    ),
+  )
+
+  // WHEN
+  await clickCellAndGet(0, 0, wonGame)
+
+  // THEN
+  expect(await screen.findByText(/you win/i)).toBeVisible()
+  expect(screen.getAllByText('💣')).toHaveLength(10)
+  screen.getAllByRole('button').forEach((b) => expect(b).toBeDisabled())
+})
