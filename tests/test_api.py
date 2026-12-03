@@ -191,3 +191,118 @@ def test_infra_app_s3_assets_serve_correct_content_type(
 
     # THEN for missing file
     assert response.status_code == 404
+
+
+# REVEAL-BE-001.1 tests: POST /games/{id}/reveal endpoint
+
+
+def test_reveal_be_001_1_s1_valid_reveal_returns_200_with_dto() -> None:
+    """REVEAL-BE-001.1-S1: Valid reveal on new game returns 200 with updated DTO."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+    client = TestClient(app)
+
+    # Create a game first
+    response = client.post("/games", json={"difficulty": "Beginner"})
+    game_id = response.json()["id"]
+
+    # WHEN
+    response = client.post(f"/games/{game_id}/reveal", json={"row": 0, "col": 0})
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "in_progress"
+    assert data["id"] == game_id
+    assert data["difficulty"] == "Beginner"
+    assert data["board"]["rows"] == 9
+    assert data["board"]["cols"] == 9
+    # Cell (0, 0) should be revealed
+    cell_0_0 = next(
+        (c for c in data["board"]["cells"] if c["row"] == 0 and c["col"] == 0), None
+    )
+    assert cell_0_0 is not None
+    assert cell_0_0["state"] == "revealed"
+    assert "adjacent" in cell_0_0  # Revealed cells should have adjacent
+    # Hidden cells should not have has_mine
+    hidden_cell = next(
+        (c for c in data["board"]["cells"] if c["state"] == "hidden"), None
+    )
+    if hidden_cell:
+        assert "has_mine" not in hidden_cell
+    app.dependency_overrides.clear()
+
+
+def test_reveal_be_001_1_s2_game_not_found_returns_404() -> None:
+    """REVEAL-BE-001.1-S2: GameNotFound exception maps to 404."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+    client = TestClient(app)
+
+    # WHEN
+    response = client.post("/games/unknown/reveal", json={"row": 0, "col": 0})
+
+    # THEN
+    assert response.status_code == 404
+    data = response.json()
+    assert data["detail"] == "Game not found"
+    app.dependency_overrides.clear()
+
+
+def test_reveal_be_001_1_s3_game_finished_returns_409() -> None:
+    """REVEAL-BE-001.1-S3: GameFinished exception maps to 409."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+    client = TestClient(app)
+
+    # Create a game and manually set it to finished status
+    response = client.post("/games", json={"difficulty": "Beginner"})
+    game_id = response.json()["id"]
+
+    # Manually set the game status to "won" in the fake repo
+    game_data = fake_repo.load(game_id)
+    import json
+
+    board_data = json.loads(game_data["board"])
+    fake_repo.save(
+        {
+            "id": game_id,
+            "difficulty": "Beginner",
+            "status": "won",
+            "board": json.dumps(board_data),
+        }
+    )
+
+    # WHEN
+    response = client.post(f"/games/{game_id}/reveal", json={"row": 0, "col": 0})
+
+    # THEN
+    assert response.status_code == 409
+    data = response.json()
+    assert data["detail"] == "Game already finished"
+    app.dependency_overrides.clear()
+
+
+def test_reveal_be_001_1_s4_invalid_coordinates_returns_422() -> None:
+    """REVEAL-BE-001.1-S4: Invalid coordinates (out of bounds) returns 422."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+    client = TestClient(app)
+
+    # Create a game first (9x9 board)
+    response = client.post("/games", json={"difficulty": "Beginner"})
+    game_id = response.json()["id"]
+
+    # WHEN - try to reveal at out of bounds coordinates
+    # (row=9, col=9 - 0-indexed so out of bounds)
+    response = client.post(f"/games/{game_id}/reveal", json={"row": 9, "col": 9})
+
+    # THEN
+    assert response.status_code == 422
+    data = response.json()
+    assert data["detail"] == "Invalid coordinates"
+    app.dependency_overrides.clear()

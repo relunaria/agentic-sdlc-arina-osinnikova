@@ -1,7 +1,9 @@
+import { useState } from 'react'
+
 interface Cell {
   row: number
   col: number
-  state: 'hidden' | 'revealed'
+  state: 'hidden' | 'revealed' | 'flagged'
   adjacent?: number
   has_mine?: boolean
 }
@@ -22,7 +24,39 @@ interface BoardProps {
 }
 
 export default function Board({ gameState }: BoardProps) {
-  const { board } = gameState
+  const [currentGameState, setCurrentGameState] = useState<GameState>(gameState)
+  const [inFlightCell, setInFlightCell] = useState<string | null>(null)
+  const { board } = currentGameState
+  const apiUrl = import.meta.env.VITE_API_URL || ''
+
+  async function handleCellClick(cell: Cell) {
+    // Don't allow click on revealed cells
+    if (cell.state === 'revealed' || cell.state === 'flagged') {
+      return
+    }
+
+    const cellKey = `${cell.row}-${cell.col}`
+    setInFlightCell(cellKey)
+
+    try {
+      const response = await fetch(`${apiUrl}/games/${currentGameState.id}/reveal`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ row: cell.row, col: cell.col }),
+      })
+
+      if (response.ok) {
+        const updatedGameState = await response.json()
+        setCurrentGameState(updatedGameState)
+      }
+    } catch (err) {
+      console.error('Error revealing cell:', err)
+    } finally {
+      setInFlightCell(null)
+    }
+  }
 
   return (
     <div
@@ -33,17 +67,21 @@ export default function Board({ gameState }: BoardProps) {
         gap: '2px',
       }}
     >
-      {board.cells.map((cell) => (
-        <button
-          className="cell"
-          key={`${cell.row}-${cell.col}`}
-          onClick={() => {
-            // Handler will be implemented in next scenario
-          }}
-        >
-          {cell.state === 'revealed' && cell.adjacent ? cell.adjacent : ''}
-        </button>
-      ))}
+      {board.cells.map((cell) => {
+        const cellKey = `${cell.row}-${cell.col}`
+        const isInFlight = inFlightCell === cellKey
+        return (
+          <button
+            className="cell"
+            data-state={cell.state}
+            key={cellKey}
+            disabled={isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
+            onClick={() => handleCellClick(cell)}
+          >
+            {cell.state === 'revealed' && cell.adjacent ? cell.adjacent : ''}
+          </button>
+        )
+      })}
     </div>
   )
 }

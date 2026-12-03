@@ -20,6 +20,7 @@ class GameRepository:
                 """
                 CREATE TABLE IF NOT EXISTS games (
                     id TEXT PRIMARY KEY,
+                    difficulty TEXT NOT NULL,
                     board TEXT NOT NULL,
                     status TEXT NOT NULL
                 )
@@ -46,18 +47,24 @@ class GameRepository:
         with self._get_connection() as conn:
             conn.execute(
                 """
-                INSERT OR REPLACE INTO games (id, board, status)
-                VALUES (?, ?, ?)
+                INSERT OR REPLACE INTO games (id, difficulty, board, status)
+                VALUES (?, ?, ?, ?)
                 """,
-                (game["id"], game["board"], game["status"]),
+                (game["id"], game["difficulty"], game["board"], game["status"]),
             )
 
     def load(self, game_id: str) -> dict[str, Any] | None:
         """Load a game from the database by id."""
         with self._get_connection() as conn:
             row = conn.execute(
-                "SELECT id, board, status FROM games WHERE id = ?", (game_id,)
+                "SELECT id, difficulty, board, status FROM games WHERE id = ?",
+                (game_id,),
             ).fetchone()
             if row:
-                return {"id": row["id"], "board": row["board"], "status": row["status"]}
+                return {
+                    "id": row["id"],
+                    "difficulty": row["difficulty"],
+                    "board": row["board"],
+                    "status": row["status"],
+                }
             return None
