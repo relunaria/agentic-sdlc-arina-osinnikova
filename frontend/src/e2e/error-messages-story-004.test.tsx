@@ -41,3 +41,10 @@ test('GAME-STORY-004-S1: 5xx shows Server unavailable and the board stays usable
   expect(screen.getAllByRole('button', { name: '' })).toHaveLength(81)
   expect(cells[1]).toBeEnabled()
 })
+
+test('GAME-STORY-004-S2: 404 shows Game not found and the board stays visible', async () => {
+  await revealWith(() => respond(404, { detail: 'Game not found' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Game not found')
+  expect(screen.getAllByRole('button', { name: '' })).toHaveLength(81)
+})
