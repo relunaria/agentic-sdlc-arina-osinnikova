@@ -48,3 +48,10 @@ test('GAME-STORY-004-S2: 404 shows Game not found and the board stays visible', 
   expect(await screen.findByRole('alert')).toHaveTextContent('Game not found')
   expect(screen.getAllByRole('button', { name: '' })).toHaveLength(81)
 })
+
+test('GAME-STORY-004-S3: 409 shows Game already finished and the board is non-interactive', async () => {
+  await revealWith(() => respond(409, { detail: 'Game already finished' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Game already finished')
+  for (const cell of screen.getAllByRole('button', { name: '' })) expect(cell).toBeDisabled()
+})
