@@ -51,3 +51,22 @@ def test_reveal_story_001_s1_first_click_reveals_cell_and_starts_game(client):
     assert cell["state"] == "revealed"
     assert isinstance(cell["adjacent"], int)
     assert all("has_mine" not in c for c in data["board"]["cells"])
+
+
+def test_reveal_story_001_s2_first_click_on_empty_cell_flood_fills(client):
+    """REVEAL-STORY-001-S2: First click on an empty cell reveals a flood-fill area."""
+    # GIVEN
+    game = client.post("/games", json={"difficulty": "Beginner"}).json()
+
+    # WHEN
+    response = client.post(f"/games/{game['id']}/reveal", json={"row": 0, "col": 0})
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "in_progress"
+    revealed = [c for c in data["board"]["cells"] if c["state"] == "revealed"]
+    assert len(revealed) > 1
+    frontier = _cell(data, 0, 7)
+    assert frontier["state"] == "revealed"
+    assert frontier["adjacent"] == 2
