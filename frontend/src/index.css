@@ -129,3 +129,14 @@ h1 {
   font-weight: 600;
   cursor: pointer;
 }
+
+.error-banner {
+  margin: 0 auto 12px;
+  padding: 8px 14px;
+  max-width: 420px;
+  border-radius: 6px;
+  background: #fdecea;
+  color: #8a1c13;
+  border: 1px solid #f5c2bd;
+  text-align: center;
+}
