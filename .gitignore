@@ -8,3 +8,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.db
+
+# Sphinx build output and README copy
+docs/_build/
+docs/README.md
