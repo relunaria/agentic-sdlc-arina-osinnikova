@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useParams, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useParams, useLocation, useNavigate } from 'react-router-dom'
 import DifficultySelector from './components/DifficultySelector'
 import Board from './components/Board'
 import './App.css'
@@ -21,13 +21,33 @@ interface GameState {
 function GamePage() {
   const { id } = useParams<{ id: string }>()
   const location = useLocation()
+  const navigate = useNavigate()
   const gameState = (location.state as GameState) || null
+  const apiUrl = import.meta.env.VITE_API_URL || ''
+
+  async function playAgain(difficulty: string) {
+    const response = await fetch(`${apiUrl}/games`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ difficulty }),
+    })
+    if (!response.ok) return
+    const game = await response.json()
+    navigate(`/game/${game.id}`, { state: game })
+  }
 
   if (!gameState || !id) {
     return <div>Game not found</div>
   }
 
-  return <Board gameState={gameState} />
+  return (
+    <Board
+      key={gameState.id}
+      gameState={gameState}
+      onPlayAgain={playAgain}
+      onChangeDifficulty={() => navigate('/')}
+    />
+  )
 }
 
 function App() {
