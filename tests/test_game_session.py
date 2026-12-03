@@ -170,3 +170,46 @@ def test_reveal_be_001_2_s1c_expert_places_correct_mine_count():
     # Count mines - should be 99 for Expert
     mine_cells = [c for c in result["board"]["cells"] if c["has_mine"]]
     assert len(mine_cells) == 99
+
+
+def _fixed_mines(monkeypatch, mines):
+    def fake_place_mines(board, count, safe_cell, rng):
+        cells = [replace(c, has_mine=(c.row, c.col) in mines) for c in board.cells]
+        return replace(board, cells=cells)
+
+    monkeypatch.setattr(game_session, "place_mines", fake_place_mines)
+
+
+def test_reveal_be_002_1_s1_revealing_a_mine_sets_status_lost(monkeypatch):
+    """REVEAL-BE-002.1-S1: Revealing a mine sets status to lost and saves."""
+    # GIVEN
+    _fixed_mines(monkeypatch, {(8, 8)})
+    repo = FakeRepository()
+    session = GameSession(repo)
+    game = session.create_game("Beginner")
+    session.reveal(game["id"], 7, 7)
+
+    # WHEN
+    result = session.reveal(game["id"], 8, 8)
+
+    # THEN
+    assert result["status"] == "lost"
+    assert repo.save_calls[-1]["status"] == "lost"
+
+
+def test_reveal_be_002_1_s2_revealing_last_safe_cell_sets_status_won(monkeypatch):
+    """REVEAL-BE-002.1-S2: Revealing the last safe cell sets status to won."""
+    # GIVEN: every cell is a mine except (0, 0) and (0, 1)
+    mines = {(r, c) for r in range(9) for c in range(9)} - {(0, 0), (0, 1)}
+    _fixed_mines(monkeypatch, mines)
+    repo = FakeRepository()
+    session = GameSession(repo)
+    game = session.create_game("Beginner")
+    session.reveal(game["id"], 0, 0)
+
+    # WHEN
+    result = session.reveal(game["id"], 0, 1)
+
+    # THEN
+    assert result["status"] == "won"
+    assert repo.save_calls[-1]["status"] == "won"
