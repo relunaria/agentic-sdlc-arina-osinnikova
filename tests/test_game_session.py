@@ -1,7 +1,10 @@
 """Tests for the Game Session module."""
 
+from dataclasses import replace
+
 import pytest
 
+from minesweeper import game_session
 from minesweeper.game_session import GameFinished, GameSession
 
 
@@ -82,28 +85,30 @@ def test_reveal_be_001_2_s1_beginner_first_reveal_places_10_mines():
     assert len(fake_repo.save_calls) == 2
 
 
-def test_reveal_be_001_2_s2_second_reveal_skips_mine_placement():
+def test_reveal_be_001_2_s2_second_reveal_skips_mine_placement(monkeypatch):
     """REVEAL-BE-001.2-S2: Second reveal skips mine placement."""
     # GIVEN
+    calls = []
+
+    def fake_place_mines(board, count, safe_cell, rng):
+        calls.append(safe_cell)
+        cells = [replace(c, has_mine=(c.row, c.col) == (8, 8)) for c in board.cells]
+        return replace(board, cells=cells)
+
+    monkeypatch.setattr(game_session, "place_mines", fake_place_mines)
     fake_repo = FakeRepository()
     session = GameSession(fake_repo)
+    game = session.create_game("Beginner")
+    session.reveal(game["id"], 8, 7)
 
     # WHEN
-    game = session.create_game("Beginner")
-    session.reveal(game["id"], 0, 0)
-    result = session.reveal(game["id"], 1, 1)
+    result = session.reveal(game["id"], 7, 7)
 
     # THEN
-    # Status should be "in_progress" since not all cells are revealed
+    assert calls == [(8, 7)]
     assert result["status"] == "in_progress"
-
-    # Cell (1, 1) should be revealed
-    cell_1_1 = next(
-        c for c in result["board"]["cells"] if c["row"] == 1 and c["col"] == 1
-    )
-    assert cell_1_1["state"] == "revealed"
-
-    # Persistence.save should be called (create + first reveal + second reveal)
+    cell = next(c for c in result["board"]["cells"] if (c["row"], c["col"]) == (7, 7))
+    assert cell["state"] == "revealed"
     assert len(fake_repo.save_calls) == 3
 
 
