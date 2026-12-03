@@ -52,3 +52,14 @@ test('REVEAL-FE-002.1-S1: loss banner appears, mines are shown, board becomes no
   expect(screen.getAllByText('💣')).toHaveLength(10)
   screen.getAllByRole('button').forEach((b) => expect(b).toBeDisabled())
 })
+
+test('REVEAL-FE-002.1-S2: the mine that ended the game is visually distinct', async () => {
+  // GIVEN / WHEN
+  await clickCellAndGet(0, 8, lostGame)
+  await screen.findByText(/game over/i)
+
+  // THEN
+  const exploded = document.querySelectorAll('[data-exploded="true"]')
+  expect(exploded).toHaveLength(1)
+  expect(exploded[0]).toHaveTextContent('💣')
+})
