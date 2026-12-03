@@ -81,3 +81,31 @@ test('REVEAL-FE-002.2-S1: win banner appears and the board is locked', async () 
   expect(screen.getAllByText('💣')).toHaveLength(10)
   screen.getAllByRole('button').forEach((b) => expect(b).toBeDisabled())
 })
+
+test('GAME-FE-003.1-S1: win banner shows difficulty, Play again and Change difficulty', async () => {
+  // GIVEN
+  const wonGame = game(
+    'won',
+    cells((row, col) =>
+      MINES.has(`${row}-${col}`) ? { has_mine: true } : { state: 'revealed', adjacent: 0 },
+    ),
+  )
+  vi.stubGlobal('fetch', vi.fn(() => respond(wonGame)))
+  const user = userEvent.setup()
+
+  // WHEN
+  render(
+    <Board
+      gameState={game('in_progress', cells())}
+      onPlayAgain={() => {}}
+      onChangeDifficulty={() => {}}
+    />,
+  )
+  await user.click(screen.getAllByRole('button')[0])
+
+  // THEN
+  expect(await screen.findByText(/you win/i)).toBeVisible()
+  expect(screen.getByText('Beginner')).toBeVisible()
+  expect(screen.getByRole('button', { name: /play again/i })).toBeEnabled()
+  expect(screen.getByRole('button', { name: /change difficulty/i })).toBeEnabled()
+})
