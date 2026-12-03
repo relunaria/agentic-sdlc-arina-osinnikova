@@ -2,15 +2,15 @@
 
 **Priority:** Core (Pareto 20%)
 **Architecture references:**
-- [§5.2 API Layer](../../architecture/05-building-block-view.md)
-- [§5.3 Game Session](../../architecture/05-building-block-view.md)
-- [§5.5 Board Management](../../architecture/05-building-block-view.md)
-- [§5.6 Persistence](../../architecture/05-building-block-view.md)
-- [§6.2 Game Initialization Flow](../../architecture/06-runtime-view.md)
-- [§4.4 API Design](../../architecture/04-solution-strategy.md)
-- [ADR-002 Modular Monolith](../../architecture/09-architecture-decisions.md)
-- [ADR-003 Separate Frontend and Backend Deployment](../../architecture/09-architecture-decisions.md)
-- [ADR-007 Board Persisted as JSON per Game Row](../../architecture/09-architecture-decisions.md)
+- [§5.2 API Layer](../architecture/05-building-block-view.md)
+- [§5.3 Game Session](../architecture/05-building-block-view.md)
+- [§5.5 Board Management](../architecture/05-building-block-view.md)
+- [§5.6 Persistence](../architecture/05-building-block-view.md)
+- [§6.2 Game Initialization Flow](../architecture/06-runtime-view.md)
+- [§4.4 API Design](../architecture/04-solution-strategy.md)
+- [ADR-002 Modular Monolith](../architecture/09-architecture-decisions.md)
+- [ADR-003 Separate Frontend and Backend Deployment](../architecture/09-architecture-decisions.md)
+- [ADR-007 Board Persisted as JSON per Game Row](../architecture/09-architecture-decisions.md)
 
 ---
 
@@ -93,10 +93,10 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§7.2 Runtime Environment](../../architecture/07-deployment-view.md)
-- [ADR-001 Technology Stack](../../architecture/09-architecture-decisions.md)
+- [§7.2 Runtime Environment](../architecture/07-deployment-view.md)
+- [ADR-001 Technology Stack](../architecture/09-architecture-decisions.md)
 
-**Description:** The project ships a Dockerfile based on `python:3.12-slim` that installs dependencies from `requirements.txt` and runs the full pytest suite as the container's CMD (`pytest`). The image is built with `docker build -t kata-tests .` and executed with `docker run --rm kata-tests`. No server process (uvicorn) is started; the container exists solely to run tests.
+**Description:** The project ships a Dockerfile based on `python:3.12-slim` that installs dependencies from `requirements.txt` and runs the full pytest suite as the container's CMD (`pytest`). The image is built with `docker build --target test -t kata-tests .` and executed with `docker run --rm kata-tests`. No server process (uvicorn) is started; the container exists solely to run tests.
 
 #### SCENARIO 1: docker build succeeds
 
@@ -106,7 +106,7 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 * the repository contains a `Dockerfile`, `requirements.txt`, `src/`, and `tests/`
 
 **WHEN**
-* `docker build -t kata-tests .` is executed
+* `docker build --target test -t kata-tests .` is executed
 
 **THEN**
 * the build exits with code 0
@@ -136,7 +136,7 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 * a package imported by the source code is omitted from `requirements.txt`
 
 **WHEN**
-* `docker build -t kata-tests .` is executed, then `docker run --rm kata-tests` is executed
+* `docker build --target test -t kata-tests .` is executed, then `docker run --rm kata-tests` is executed
 
 **THEN**
 * `docker build` exits with code 0 (the missing package does not affect the build step)
@@ -149,8 +149,8 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§5.1 Whitebox Overview](../../architecture/05-building-block-view.md)
-- [ADR-001 Technology Stack](../../architecture/09-architecture-decisions.md)
+- [§5.1 Whitebox Overview](../architecture/05-building-block-view.md)
+- [ADR-001 Technology Stack](../architecture/09-architecture-decisions.md)
 
 **Description:** Source code lives under `src/` and tests under `tests/`. The Dockerfile sets `ENV PYTHONPATH=/app/src` so pytest can resolve imports from `src/` without an editable install. For example, `from minesweeper.board_management import create_empty` resolves correctly inside the container.
 
@@ -191,9 +191,9 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§5.6 Persistence](../../architecture/05-building-block-view.md)
-- [§8.4 Domain Model & Serialization](../../architecture/08-cross-cutting-concepts.md)
-- [ADR-007 Board Persisted as JSON per Game Row](../../architecture/09-architecture-decisions.md)
+- [§5.6 Persistence](../architecture/05-building-block-view.md)
+- [§8.4 Domain Model & Serialization](../architecture/08-cross-cutting-concepts.md)
+- [ADR-007 Board Persisted as JSON per Game Row](../architecture/09-architecture-decisions.md)
 
 **Description:** The Persistence module must create a `games` table in SQLite with columns for `id`, `difficulty`, `status`, `created_at`, and `board` (JSON-serialized). The table is created on startup if it does not exist.
 
@@ -232,8 +232,8 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [ADR-002 Modular Monolith](../../architecture/09-architecture-decisions.md)
-- [§6.2 Game Initialization Flow](../../architecture/06-runtime-view.md)
+- [ADR-002 Modular Monolith](../architecture/09-architecture-decisions.md)
+- [§6.2 Game Initialization Flow](../architecture/06-runtime-view.md)
 
 **Description:** The architecture is a synchronous modular monolith with no message bus (ADR-002). Game creation is a direct in-process call from API Layer → Game Session → Board Management → Persistence. No queue, topic, or event infrastructure exists or is needed.
 
@@ -258,8 +258,8 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§8.6 Logging](../../architecture/08-cross-cutting-concepts.md)
-- [§10.2 Quality Scenarios](../../architecture/10-quality-requirements.md)
+- [§8.6 Logging](../architecture/08-cross-cutting-concepts.md)
+- [§10.2 Quality Scenarios](../architecture/10-quality-requirements.md)
 
 **Description:** Every HTTP request is logged to stdout as a single structured line containing method, path, status code, and duration in milliseconds. A `GET /health` endpoint returns 200 so the deployment platform can verify liveness.
 
@@ -299,11 +299,11 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§5.2 API Layer](../../architecture/05-building-block-view.md)
-- [§4.4 API Design](../../architecture/04-solution-strategy.md)
-- [§6.2 Game Initialization Flow](../../architecture/06-runtime-view.md)
-- [ADR-005 Domain Model Never Exposed Directly](../../architecture/09-architecture-decisions.md)
-- [ADR-008 Error Mapping in API Layer](../../architecture/09-architecture-decisions.md)
+- [§5.2 API Layer](../architecture/05-building-block-view.md)
+- [§4.4 API Design](../architecture/04-solution-strategy.md)
+- [§6.2 Game Initialization Flow](../architecture/06-runtime-view.md)
+- [ADR-005 Domain Model Never Exposed Directly](../architecture/09-architecture-decisions.md)
+- [ADR-008 Error Mapping in API Layer](../architecture/09-architecture-decisions.md)
 
 **Description:** The `POST /games` FastAPI router validates the `difficulty` field, delegates to Game Session's `create_game()`, maps the returned `GameState` to a response DTO (no mine info), and returns HTTP 201.
 
@@ -345,11 +345,11 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§5.3 Game Session](../../architecture/05-building-block-view.md)
-- [§5.5 Board Management](../../architecture/05-building-block-view.md)
-- [§5.6 Persistence](../../architecture/05-building-block-view.md)
-- [§6.2 Game Initialization Flow](../../architecture/06-runtime-view.md)
-- [ADR-004 Mines Placed on First Reveal](../../architecture/09-architecture-decisions.md)
+- [§5.3 Game Session](../architecture/05-building-block-view.md)
+- [§5.5 Board Management](../architecture/05-building-block-view.md)
+- [§5.6 Persistence](../architecture/05-building-block-view.md)
+- [§6.2 Game Initialization Flow](../architecture/06-runtime-view.md)
+- [ADR-004 Mines Placed on First Reveal](../architecture/09-architecture-decisions.md)
 
 **Description:** `Game Session.create_game(difficulty)` calls `Board Management.create_empty(rows, cols)` to produce a mine-free board, constructs a `GameState` with `status="new"`, generates a UUID for `id`, and calls `Persistence.save(game)`.
 
@@ -392,8 +392,8 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§5.5 Board Management](../../architecture/05-building-block-view.md)
-- [ADR-006 Pure Functions for Game Logic](../../architecture/09-architecture-decisions.md)
+- [§5.5 Board Management](../architecture/05-building-block-view.md)
+- [ADR-006 Pure Functions for Game Logic](../architecture/09-architecture-decisions.md)
 
 **Description:** `Board Management.create_empty(rows, cols)` is a pure function that returns a `Board` with the given dimensions and all cells in `hidden` state with `has_mine=False` and `adjacent=0`. It has no I/O.
 
@@ -418,9 +418,9 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§5.6 Persistence](../../architecture/05-building-block-view.md)
-- [§8.4 Domain Model & Serialization](../../architecture/08-cross-cutting-concepts.md)
-- [ADR-007 Board Persisted as JSON per Game Row](../../architecture/09-architecture-decisions.md)
+- [§5.6 Persistence](../architecture/05-building-block-view.md)
+- [§8.4 Domain Model & Serialization](../architecture/08-cross-cutting-concepts.md)
+- [ADR-007 Board Persisted as JSON per Game Row](../architecture/09-architecture-decisions.md)
 
 **Description:** `Persistence.save(game)` serializes the `GameState` (including the board as JSON) and writes one row to the `games` table. `Persistence.load(id)` must return the identical `GameState` after a save.
 
@@ -461,9 +461,9 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§5.2 API Layer — POST /games](../../architecture/05-building-block-view.md)
-- [§1.1 Requirements Overview — difficulty presets](../../architecture/01-introduction-and-goals.md)
-- [ADR-003 Separate Frontend and Backend Deployment](../../architecture/09-architecture-decisions.md)
+- [§5.2 API Layer — POST /games](../architecture/05-building-block-view.md)
+- [§1.1 Requirements Overview — difficulty presets](../architecture/01-introduction-and-goals.md)
+- [ADR-003 Separate Frontend and Backend Deployment](../architecture/09-architecture-decisions.md)
 
 **Description:** A `DifficultySelector` component renders three buttons (Beginner, Intermediate, Expert). On selection it calls `POST /games`, receives the 201 response, and navigates the browser to `/game/{id}`.
 
@@ -505,9 +505,9 @@ SO THAT I get a fresh board sized for that difficulty and can begin playing
 
 **Parent:** GAME-STORY-001
 **Architecture references:**
-- [§5.2 API Layer — POST /games response](../../architecture/05-building-block-view.md)
-- [§8.3 Game State Exposure](../../architecture/08-cross-cutting-concepts.md)
-- [ADR-005 Domain Model Never Exposed Directly](../../architecture/09-architecture-decisions.md)
+- [§5.2 API Layer — POST /games response](../architecture/05-building-block-view.md)
+- [§8.3 Game State Exposure](../architecture/08-cross-cutting-concepts.md)
+- [ADR-005 Domain Model Never Exposed Directly](../architecture/09-architecture-decisions.md)
 
 **Description:** A `Board` component receives the game state from the API response and renders a grid of `Cell` components. On initial load (status `new`) all cells are rendered as unrevealed with no numbers or mine indicators.
 

@@ -2,16 +2,16 @@
 
 **Priority:** Core (Pareto 20%)
 **Architecture references:**
-- [§5.2 API Layer](../../architecture/05-building-block-view.md)
-- [§5.3 Game Session](../../architecture/05-building-block-view.md)
-- [§5.4 Game Engine](../../architecture/05-building-block-view.md)
-- [§5.5 Board Management](../../architecture/05-building-block-view.md)
-- [§5.6 Persistence](../../architecture/05-building-block-view.md)
-- [§6.3 First Reveal Flow](../../architecture/06-runtime-view.md)
-- [§4.4 API Design](../../architecture/04-solution-strategy.md)
-- [ADR-004 Mines Placed on First Reveal](../../architecture/09-architecture-decisions.md)
-- [ADR-005 Domain Model Never Exposed Directly](../../architecture/09-architecture-decisions.md)
-- [ADR-006 Pure Functions for Game Logic](../../architecture/09-architecture-decisions.md)
+- [§5.2 API Layer](../architecture/05-building-block-view.md)
+- [§5.3 Game Session](../architecture/05-building-block-view.md)
+- [§5.4 Game Engine](../architecture/05-building-block-view.md)
+- [§5.5 Board Management](../architecture/05-building-block-view.md)
+- [§5.6 Persistence](../architecture/05-building-block-view.md)
+- [§6.3 First Reveal Flow](../architecture/06-runtime-view.md)
+- [§4.4 API Design](../architecture/04-solution-strategy.md)
+- [ADR-004 Mines Placed on First Reveal](../architecture/09-architecture-decisions.md)
+- [ADR-005 Domain Model Never Exposed Directly](../architecture/09-architecture-decisions.md)
+- [ADR-006 Pure Functions for Game Logic](../architecture/09-architecture-decisions.md)
 
 ---
 
@@ -109,7 +109,7 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 **Architecture references:**
 - [GAME-INFRA-001.1](./game-creation.md)
 - [GAME-INFRA-001.2](./game-creation.md)
-- [§7.2 Runtime Environment](../../architecture/07-deployment-view.md)
+- [§7.2 Runtime Environment](../architecture/07-deployment-view.md)
 
 **Description:** The Dockerfile, `requirements.txt`, `src/`/`tests/` layout, and `PYTHONPATH` were fully established in GAME-INFRA-001.1 and GAME-INFRA-001.2. Tests for the reveal endpoint run inside the same `kata-tests` image with no Dockerfile or project-structure changes.
 
@@ -134,9 +134,9 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [§5.6 Persistence](../../architecture/05-building-block-view.md)
-- [§8.4 Domain Model & Serialization](../../architecture/08-cross-cutting-concepts.md)
-- [ADR-007 Board Persisted as JSON per Game Row](../../architecture/09-architecture-decisions.md)
+- [§5.6 Persistence](../architecture/05-building-block-view.md)
+- [§8.4 Domain Model & Serialization](../architecture/08-cross-cutting-concepts.md)
+- [ADR-007 Board Persisted as JSON per Game Row](../architecture/09-architecture-decisions.md)
 - [GAME-INFRA-001.3](./game-creation.md)
 
 **Description:** After the first reveal the game's `status` changes from `"new"` to `"in_progress"` and the board now contains mine positions and adjacent counts. `Persistence.save()` (established in GAME-INFRA-001.3) must overwrite the existing row with the updated board JSON. No schema change is needed.
@@ -163,8 +163,8 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [ADR-002 Modular Monolith](../../architecture/09-architecture-decisions.md)
-- [§6.3 First Reveal Flow](../../architecture/06-runtime-view.md)
+- [ADR-002 Modular Monolith](../architecture/09-architecture-decisions.md)
+- [§6.3 First Reveal Flow](../architecture/06-runtime-view.md)
 
 **Description:** The first-reveal flow is a synchronous in-process call chain: API Layer → Game Session → Board Management (mine placement) → Game Engine (reveal + flood fill) → Persistence. No message bus exists (ADR-002). This sub-story confirms no event infrastructure is introduced.
 
@@ -189,9 +189,9 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [§8.6 Logging](../../architecture/08-cross-cutting-concepts.md)
-- [§10.2 Quality Scenarios](../../architecture/10-quality-requirements.md)
-- [§10.3 Performance Scenario](../../architecture/10-quality-requirements.md)
+- [§8.6 Logging](../architecture/08-cross-cutting-concepts.md)
+- [§10.2 Quality Scenarios](../architecture/10-quality-requirements.md)
+- [§10.3 Performance Scenario](../architecture/10-quality-requirements.md)
 - [GAME-INFRA-001.5](./game-creation.md)
 
 **Description:** The structured logging middleware established in GAME-INFRA-001.5 must include `game_id` on reveal requests (§8.6). The p95 response time for a maximum flood-fill reveal on an Expert board (16×30) must remain below 200 ms (§10.3).
@@ -233,11 +233,11 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [§5.2 API Layer](../../architecture/05-building-block-view.md)
-- [§4.4 API Design](../../architecture/04-solution-strategy.md)
-- [§6.3 First Reveal Flow](../../architecture/06-runtime-view.md)
-- [ADR-005 Domain Model Never Exposed Directly](../../architecture/09-architecture-decisions.md)
-- [ADR-008 Error Mapping in API Layer](../../architecture/09-architecture-decisions.md)
+- [§5.2 API Layer](../architecture/05-building-block-view.md)
+- [§4.4 API Design](../architecture/04-solution-strategy.md)
+- [§6.3 First Reveal Flow](../architecture/06-runtime-view.md)
+- [ADR-005 Domain Model Never Exposed Directly](../architecture/09-architecture-decisions.md)
+- [ADR-008 Error Mapping in API Layer](../architecture/09-architecture-decisions.md)
 
 **Description:** The `POST /games/{id}/reveal` FastAPI router validates that `row` and `col` are within board bounds, calls `Game Session.reveal(id, row, col)`, maps the returned `GameState` to a response DTO (ADR-005), and maps domain exceptions to 404/409/422 (ADR-008).
 
@@ -306,11 +306,11 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [§5.3 Game Session](../../architecture/05-building-block-view.md)
-- [§5.5 Board Management](../../architecture/05-building-block-view.md)
-- [§5.4 Game Engine](../../architecture/05-building-block-view.md)
-- [§6.3 First Reveal Flow](../../architecture/06-runtime-view.md)
-- [ADR-004 Mines Placed on First Reveal](../../architecture/09-architecture-decisions.md)
+- [§5.3 Game Session](../architecture/05-building-block-view.md)
+- [§5.5 Board Management](../architecture/05-building-block-view.md)
+- [§5.4 Game Engine](../architecture/05-building-block-view.md)
+- [§6.3 First Reveal Flow](../architecture/06-runtime-view.md)
+- [ADR-004 Mines Placed on First Reveal](../architecture/09-architecture-decisions.md)
 
 **Description:** `Game Session.reveal(id, row, col)` loads the game via Persistence, detects `status = "new"`, calls `Board Management.place_mines()` and `Board Management.adjacent_counts()` excluding the clicked cell, then calls `Game Engine.reveal()`, updates `status` to `"in_progress"` (or `"won"`/`"lost"`), and persists the result.
 
@@ -366,9 +366,9 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [§5.5 Board Management](../../architecture/05-building-block-view.md)
-- [ADR-004 Mines Placed on First Reveal](../../architecture/09-architecture-decisions.md)
-- [ADR-006 Pure Functions for Game Logic](../../architecture/09-architecture-decisions.md)
+- [§5.5 Board Management](../architecture/05-building-block-view.md)
+- [ADR-004 Mines Placed on First Reveal](../architecture/09-architecture-decisions.md)
+- [ADR-006 Pure Functions for Game Logic](../architecture/09-architecture-decisions.md)
 
 **Description:** `Board Management.place_mines(board, count, safe_cell)` randomly distributes `count` mines across the board, never placing one at `safe_cell`. `Board Management.adjacent_counts(board)` fills each non-mine cell's `adjacent` field with the count of neighbouring mines. Both are pure functions; `place_mines` accepts an injected `random.Random` for deterministic tests.
 
@@ -412,11 +412,11 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [§5.4 Game Engine](../../architecture/05-building-block-view.md)
-- [§1.1 Requirements Overview — flood-fill reveal](../../architecture/01-introduction-and-goals.md)
-- [ADR-006 Pure Functions for Game Logic](../../architecture/09-architecture-decisions.md)
+- [§5.4 Game Engine](../architecture/05-building-block-view.md)
+- [§1.1 Requirements Overview — flood-fill reveal](../architecture/01-introduction-and-goals.md)
+- [ADR-006 Pure Functions for Game Logic](../architecture/09-architecture-decisions.md)
 
-**Description:** `Game Engine.reveal(board, row, col)` is a pure function. If the target cell has `adjacent = 0` and no mine, it flood-fills all contiguous zero-adjacent cells and their immediate numbered neighbours using an iterative BFS queue (not recursion) to avoid stack overflow on large Expert boards — see [§11 Risks](../../architecture/11-risks-and-technical-debt.md) risk "Recursive flood fill". It returns the updated `Board` without mutating the input.
+**Description:** `Game Engine.reveal(board, row, col)` is a pure function. If the target cell has `adjacent = 0` and no mine, it flood-fills all contiguous zero-adjacent cells and their immediate numbered neighbours using an iterative BFS queue (not recursion) to avoid stack overflow on large Expert boards — see [§11 Risks](../architecture/11-risks-and-technical-debt.md) risk "Recursive flood fill". It returns the updated `Board` without mutating the input.
 
 #### SCENARIO 1: Reveal a numbered cell — only that cell is revealed
 
@@ -455,9 +455,9 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [§5.4 Game Engine](../../architecture/05-building-block-view.md)
-- [§1.1 Requirements Overview — win/loss conditions](../../architecture/01-introduction-and-goals.md)
-- [ADR-006 Pure Functions for Game Logic](../../architecture/09-architecture-decisions.md)
+- [§5.4 Game Engine](../architecture/05-building-block-view.md)
+- [§1.1 Requirements Overview — win/loss conditions](../architecture/01-introduction-and-goals.md)
+- [ADR-006 Pure Functions for Game Logic](../architecture/09-architecture-decisions.md)
 
 **Description:** `Game Engine.evaluate_status(board)` is a pure function that returns `"in_progress"`, `"won"`, or `"lost"`. It returns `"lost"` if any revealed cell has `has_mine = True`, `"won"` if all non-mine cells are revealed, and `"in_progress"` otherwise.
 
@@ -508,8 +508,8 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [§5.2 API Layer — POST /games/{id}/reveal](../../architecture/05-building-block-view.md)
-- [§6.3 First Reveal Flow](../../architecture/06-runtime-view.md)
+- [§5.2 API Layer — POST /games/{id}/reveal](../architecture/05-building-block-view.md)
+- [§6.3 First Reveal Flow](../architecture/06-runtime-view.md)
 
 **Description:** Each `Cell` component in the `Board` renders as an interactive element. Clicking a hidden cell calls `POST /games/{id}/reveal` with the cell's row and column. While the request is in-flight the cell is non-interactive to prevent duplicate submissions.
 
@@ -547,8 +547,8 @@ SO THAT mines are placed away from that cell, the cell (and any empty flood-fill
 
 **Parent:** REVEAL-STORY-001
 **Architecture references:**
-- [§8.3 Game State Exposure](../../architecture/08-cross-cutting-concepts.md)
-- [ADR-005 Domain Model Never Exposed Directly](../../architecture/09-architecture-decisions.md)
+- [§8.3 Game State Exposure](../architecture/08-cross-cutting-concepts.md)
+- [ADR-005 Domain Model Never Exposed Directly](../architecture/09-architecture-decisions.md)
 
 **Description:** After a successful reveal response the `Board` component updates its state with the new game state from the API. Revealed cells display their `adjacent` count (if > 0) or appear blank (if 0). Flagged cells retain the flag icon.
 

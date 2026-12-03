@@ -15,7 +15,7 @@ For EVERY scenario, follow this exact sequence:
 
 ## Project Context
 
-- Kata: Minesweeper web app. Backend is a Python FastAPI modular monolith in `src/minesweeper/` (see `architecture/05-building-block-view.md`).
+- Kata: Minesweeper web app. Backend is a Python FastAPI modular monolith in `src/minesweeper/` (see `docs/architecture/05-building-block-view.md`).
 - User stories with scenario IDs are in `docs/user-stories/`. Implement the BE sub-stories of a story in the order of its "Implementation Order" section, or in the order given in the GitHub issue.
 - The React + TypeScript frontend lives in `frontend/` (Vite, Vitest, React Testing Library, react-router-dom). FE sub-stories ARE in scope.
 
@@ -98,7 +98,7 @@ Tests run inside Docker (image `kata-tests` from Module 4). The `postToolUse` ho
 docker run --rm -v "$(pwd)":/app -w /app kata-tests pytest tests/ -v --tb=short
 ```
 
-To run one test while it is RED: add `-k <test_name>`. If you add a dependency to `requirements.txt` (e.g. `fastapi`, `httpx`), rebuild the image first: `docker build -t kata-tests .`
+To run one test while it is RED: add `-k <test_name>`. If you add a dependency to `requirements.txt` (e.g. `fastapi`, `httpx`), rebuild the image first: `docker build --target test -t kata-tests .`
 
 ## Execution Order
 

@@ -2,14 +2,14 @@
 
 **Priority:** Core (Pareto 20%)
 **Architecture references:**
-- [§5.2 API Layer](../../architecture/05-building-block-view.md)
-- [§5.3 Game Session](../../architecture/05-building-block-view.md)
-- [§5.4 Game Engine](../../architecture/05-building-block-view.md)
-- [§5.6 Persistence](../../architecture/05-building-block-view.md)
-- [§6.4 Subsequent Moves Flow](../../architecture/06-runtime-view.md)
-- [§8.3 Game State Exposure](../../architecture/08-cross-cutting-concepts.md)
-- [ADR-005 Domain Model Never Exposed Directly](../../architecture/09-architecture-decisions.md)
-- [ADR-006 Pure Functions for Game Logic](../../architecture/09-architecture-decisions.md)
+- [§5.2 API Layer](../architecture/05-building-block-view.md)
+- [§5.3 Game Session](../architecture/05-building-block-view.md)
+- [§5.4 Game Engine](../architecture/05-building-block-view.md)
+- [§5.6 Persistence](../architecture/05-building-block-view.md)
+- [§6.4 Subsequent Moves Flow](../architecture/06-runtime-view.md)
+- [§8.3 Game State Exposure](../architecture/08-cross-cutting-concepts.md)
+- [ADR-005 Domain Model Never Exposed Directly](../architecture/09-architecture-decisions.md)
+- [ADR-006 Pure Functions for Game Logic](../architecture/09-architecture-decisions.md)
 
 > **Reuse note:** The `POST /games/{id}/reveal` router (REVEAL-BE-001.1), the subsequent-move branch of `Game Session.reveal()` (REVEAL-BE-001.2-S2), `Game Engine.evaluate_status()` (REVEAL-BE-001.5), and 409 handling are all defined in REVEAL-STORY-001. This story covers only what is new: hitting a mine (→ `"lost"`), revealing the last safe cell (→ `"won"`), and the DTO behaviour that exposes mine positions on game end (§8.3, ADR-005).
 
@@ -83,7 +83,7 @@ SO THAT I see the correct win or loss outcome and all mine positions are shown a
 **Architecture references:**
 - [GAME-INFRA-001.1](./game-creation.md)
 - [GAME-INFRA-001.2](./game-creation.md)
-- [§7.2 Runtime Environment](../../architecture/07-deployment-view.md)
+- [§7.2 Runtime Environment](../architecture/07-deployment-view.md)
 
 **Description:** The Dockerfile, `requirements.txt`, `src/`/`tests/` layout, and `PYTHONPATH` established in GAME-INFRA-001.1 and GAME-INFRA-001.2 are unchanged. Tests for win/loss outcomes run inside the same `kata-tests` image with no additional Docker or project-structure changes.
 
@@ -108,9 +108,9 @@ SO THAT I see the correct win or loss outcome and all mine positions are shown a
 
 **Parent:** REVEAL-STORY-002
 **Architecture references:**
-- [§5.6 Persistence](../../architecture/05-building-block-view.md)
-- [§8.4 Domain Model & Serialization](../../architecture/08-cross-cutting-concepts.md)
-- [ADR-007 Board Persisted as JSON per Game Row](../../architecture/09-architecture-decisions.md)
+- [§5.6 Persistence](../architecture/05-building-block-view.md)
+- [§8.4 Domain Model & Serialization](../architecture/08-cross-cutting-concepts.md)
+- [ADR-007 Board Persisted as JSON per Game Row](../architecture/09-architecture-decisions.md)
 - [GAME-INFRA-001.3](./game-creation.md)
 
 **Description:** When the game ends, `Persistence.save()` (GAME-INFRA-001.3) writes the final board state including all mine positions and `status = "won"` or `"lost"`. No schema change is needed; the existing `games` table row is overwritten.
@@ -150,8 +150,8 @@ SO THAT I see the correct win or loss outcome and all mine positions are shown a
 
 **Parent:** REVEAL-STORY-002
 **Architecture references:**
-- [ADR-002 Modular Monolith](../../architecture/09-architecture-decisions.md)
-- [§6.4 Subsequent Moves Flow](../../architecture/06-runtime-view.md)
+- [ADR-002 Modular Monolith](../architecture/09-architecture-decisions.md)
+- [§6.4 Subsequent Moves Flow](../architecture/06-runtime-view.md)
 
 **Description:** Win/loss evaluation is a synchronous in-process call (Game Engine → Game Session → Persistence) with no message bus (ADR-002). This sub-story confirms no event infrastructure is introduced for game-end transitions.
 
@@ -176,8 +176,8 @@ SO THAT I see the correct win or loss outcome and all mine positions are shown a
 
 **Parent:** REVEAL-STORY-002
 **Architecture references:**
-- [§8.6 Logging](../../architecture/08-cross-cutting-concepts.md)
-- [§10.2 Quality Scenarios](../../architecture/10-quality-requirements.md)
+- [§8.6 Logging](../architecture/08-cross-cutting-concepts.md)
+- [§10.2 Quality Scenarios](../architecture/10-quality-requirements.md)
 - [GAME-INFRA-001.5](./game-creation.md)
 - [REVEAL-INFRA-001.4](./cell-reveal.md)
 
@@ -204,10 +204,10 @@ SO THAT I see the correct win or loss outcome and all mine positions are shown a
 
 **Parent:** REVEAL-STORY-002
 **Architecture references:**
-- [§5.3 Game Session](../../architecture/05-building-block-view.md)
-- [§5.4 Game Engine](../../architecture/05-building-block-view.md)
-- [§6.4 Subsequent Moves Flow](../../architecture/06-runtime-view.md)
-- [ADR-004 Mines Placed on First Reveal](../../architecture/09-architecture-decisions.md)
+- [§5.3 Game Session](../architecture/05-building-block-view.md)
+- [§5.4 Game Engine](../architecture/05-building-block-view.md)
+- [§6.4 Subsequent Moves Flow](../architecture/06-runtime-view.md)
+- [ADR-004 Mines Placed on First Reveal](../architecture/09-architecture-decisions.md)
 
 > **Reuse note:** The subsequent-move branch (status already `"in_progress"`, mine placement skipped) is specified in REVEAL-BE-001.2-S2. `Game Engine.evaluate_status()` is specified in REVEAL-BE-001.5. This sub-story covers only the game-end outcomes produced by that existing call chain.
 
@@ -250,9 +250,9 @@ SO THAT I see the correct win or loss outcome and all mine positions are shown a
 
 **Parent:** REVEAL-STORY-002
 **Architecture references:**
-- [§5.2 API Layer](../../architecture/05-building-block-view.md)
-- [§8.3 Game State Exposure](../../architecture/08-cross-cutting-concepts.md)
-- [ADR-005 Domain Model Never Exposed Directly](../../architecture/09-architecture-decisions.md)
+- [§5.2 API Layer](../architecture/05-building-block-view.md)
+- [§8.3 Game State Exposure](../architecture/08-cross-cutting-concepts.md)
+- [ADR-005 Domain Model Never Exposed Directly](../architecture/09-architecture-decisions.md)
 
 **Description:** The response DTO mapper in the API Layer inspects `GameState.status`. When `status` is `"won"` or `"lost"` it includes `has_mine: true` on mine cells in the response. When `status` is `"new"` or `"in_progress"` mine cells carry no `has_mine` field. This mapping lives entirely in the API Layer.
 
@@ -310,8 +310,8 @@ SO THAT I see the correct win or loss outcome and all mine positions are shown a
 
 **Parent:** REVEAL-STORY-002
 **Architecture references:**
-- [§5.2 API Layer — POST /games/{id}/reveal response](../../architecture/05-building-block-view.md)
-- [§8.3 Game State Exposure](../../architecture/08-cross-cutting-concepts.md)
+- [§5.2 API Layer — POST /games/{id}/reveal response](../architecture/05-building-block-view.md)
+- [§8.3 Game State Exposure](../architecture/08-cross-cutting-concepts.md)
 
 **Description:** When the reveal response contains `status: "lost"`, a `GameOverBanner` component renders over or below the board with a loss message. All cells become non-interactive. Mine cells with `has_mine: true` are rendered with a mine icon.
 
@@ -350,8 +350,8 @@ SO THAT I see the correct win or loss outcome and all mine positions are shown a
 
 **Parent:** REVEAL-STORY-002
 **Architecture references:**
-- [§5.2 API Layer — POST /games/{id}/reveal response](../../architecture/05-building-block-view.md)
-- [§8.3 Game State Exposure](../../architecture/08-cross-cutting-concepts.md)
+- [§5.2 API Layer — POST /games/{id}/reveal response](../architecture/05-building-block-view.md)
+- [§8.3 Game State Exposure](../architecture/08-cross-cutting-concepts.md)
 
 **Description:** When the reveal response contains `status: "won"`, a `WinBanner` component renders with a victory message. All cells become non-interactive. Mine cells are rendered with a flag or mine icon to confirm their positions.
 
