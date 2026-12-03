@@ -139,6 +139,14 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/games/{game_id}")
+def get_game(
+    game_id: str,
+    session: Annotated[GameSession, Depends(get_game_session)],
+):
+    return _map_game_to_dto(session.get_game(game_id))
+
+
 @app.post("/games/{game_id}/reveal", status_code=200)
 def reveal_cell(
     game_id: str,
