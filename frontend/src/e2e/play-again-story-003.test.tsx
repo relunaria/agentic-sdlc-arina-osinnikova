@@ -86,3 +86,15 @@ test('GAME-STORY-003-S2: after losing, Play again creates a new game with the sa
   await waitFor(() => expect(window.location.pathname).toBe('/game/g-2'))
   await waitFor(() => expect(screen.getAllByRole('button', { name: '' })).toHaveLength(480))
 })
+
+test('GAME-STORY-003-S3: Change difficulty returns to the difficulty selector', async () => {
+  // GIVEN
+  const { user } = await finishGame('Beginner', game('g-1', 'Beginner', 'won', [8, 8]))
+
+  // WHEN
+  await user.click(screen.getByRole('button', { name: /change difficulty/i }))
+
+  // THEN
+  await waitFor(() => expect(window.location.pathname).toBe('/'))
+  expect(screen.getByText(/select difficulty/i)).toBeInTheDocument()
+})
