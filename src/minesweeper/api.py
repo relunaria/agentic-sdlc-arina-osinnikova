@@ -151,6 +151,17 @@ def get_game(
     return _map_game_to_dto(game)
 
 
+@app.post("/games/{game_id}/flag", status_code=200)
+def flag_cell(
+    game_id: str,
+    request: RevealRequest,
+    session: Annotated[GameSession, Depends(get_game_session)],
+):
+    """Toggle a flag on a cell."""
+    game = session.toggle_flag(game_id, request.row, request.col)
+    return _map_game_to_dto(game)
+
+
 @app.post("/games/{game_id}/reveal", status_code=200)
 def reveal_cell(
     game_id: str,
