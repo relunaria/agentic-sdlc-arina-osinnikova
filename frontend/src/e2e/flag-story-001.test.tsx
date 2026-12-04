@@ -39,8 +39,10 @@ afterEach(() => {
 })
 
 test('FLAG-STORY-001-S1: right-click flags a hidden cell and the flag blocks reveal', async () => {
+  // GIVEN / WHEN
   const { user, fetchMock, cells } = await rightClickFirstCell(() => respond(200, newGame(true)))
 
+  // THEN
   const [url, options] = fetchMock.mock.calls[1]
   expect(url).toBe('/games/g-1/flag')
   expect(JSON.parse(options.body)).toEqual({ row: 0, col: 0 })
@@ -51,15 +53,19 @@ test('FLAG-STORY-001-S1: right-click flags a hidden cell and the flag blocks rev
 })
 
 test('FLAG-STORY-001-S2: 422 from backend shows the message and removes the flag', async () => {
+  // GIVEN / WHEN
   const { cells } = await rightClickFirstCell(() => respond(422, { detail: 'Cannot flag a revealed cell' }))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Cannot flag a revealed cell')
   expect(cells[0].textContent).toBe('')
 })
 
 test('FLAG-STORY-001-S3: 409 from backend shows the message and locks the board', async () => {
+  // GIVEN / WHEN
   await rightClickFirstCell(() => respond(409, { detail: 'Game already finished' }))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Game already finished')
   for (const cell of screen.getAllByRole('button', { name: '' })) expect(cell).toBeDisabled()
 })

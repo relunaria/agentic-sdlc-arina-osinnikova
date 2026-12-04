@@ -41,48 +41,63 @@ def _cell(board, row, col):
 
 
 def test_flag_be_001_1_s1_flag_hidden_cell_returns_200(client):
+    # GIVEN
     game_id = _new_game(client)
 
+    # WHEN
     response = client.post(f"/games/{game_id}/flag", json={"row": 1, "col": 1})
 
+    # THEN
     assert response.status_code == 200
     assert _cell(response.json()["board"], 1, 1)["state"] == "flagged"
 
 
 def test_flag_be_001_1_s2_flag_revealed_cell_returns_422(client, repo):
+    # GIVEN
     game_id = _new_game(client)
     _update(repo, game_id, status="in_progress", revealed=(1, 1))
 
+    # WHEN
     response = client.post(f"/games/{game_id}/flag", json={"row": 1, "col": 1})
 
+    # THEN
     assert response.status_code == 422
     assert response.json() == {"detail": "Cannot flag a revealed cell"}
 
 
 def test_flag_be_001_1_s3_finished_game_returns_409(client, repo):
+    # GIVEN
     game_id = _new_game(client)
     _update(repo, game_id, status="lost")
 
+    # WHEN
     response = client.post(f"/games/{game_id}/flag", json={"row": 0, "col": 0})
 
+    # THEN
     assert response.status_code == 409
     assert response.json() == {"detail": "Game already finished"}
 
 
 def test_flag_be_001_1_s4_out_of_bounds_returns_422(client):
+    # GIVEN
     game_id = _new_game(client)
 
+    # WHEN
     response = client.post(f"/games/{game_id}/flag", json={"row": 9, "col": 0})
 
+    # THEN
     assert response.status_code == 422
     assert response.json() == {"detail": "Invalid coordinates"}
 
 
 def test_flag_infra_001_2_s1_flag_is_persisted(client, repo):
+    # GIVEN
     game_id = _new_game(client)
 
+    # WHEN
     client.post(f"/games/{game_id}/flag", json={"row": 1, "col": 1})
 
+    # THEN
     stored = json.loads(repo.load(game_id)["board"])
     assert _cell(stored, 1, 1)["state"] == "flagged"
 
@@ -97,13 +112,17 @@ class _Collect(logging.Handler):
 
 
 def test_flag_infra_001_4_s1_flag_is_logged_with_game_id(client):
+    # GIVEN
     game_id = _new_game(client)
     logger = logging.getLogger("minesweeper.access")
     handler = _Collect()
     logger.addHandler(handler)
+
     try:
+        # WHEN
         client.post(f"/games/{game_id}/flag", json={"row": 0, "col": 0})
     finally:
+        # THEN
         logger.removeHandler(handler)
 
     assert len(handler.lines) == 1
