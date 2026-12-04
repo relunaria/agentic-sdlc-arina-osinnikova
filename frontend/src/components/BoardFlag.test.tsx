@@ -53,3 +53,12 @@ test('FLAG-FE-001.1-S2: right-click on a revealed cell does nothing', async () =
   expect(fetchMock).not.toHaveBeenCalled()
   expect(cells[3]).toHaveTextContent('1')
 })
+
+test('FLAG-FE-001.2-S1: left-click on a flagged cell does not send a reveal request', async () => {
+  const { user, fetchMock, cells } = setup()
+
+  await user.click(cells[1])
+
+  expect(fetchMock).not.toHaveBeenCalled()
+  expect(cells[1]).toHaveTextContent('🚩')
+})
