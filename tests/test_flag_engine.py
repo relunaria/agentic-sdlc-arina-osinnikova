@@ -16,3 +16,7 @@ def _state(board, row, col):
 
 def test_flag_be_001_3_s1_hidden_becomes_flagged():
     assert _state(toggle_flag(_board("hidden"), 1, 1), 1, 1) == "flagged"
+
+
+def test_flag_be_001_3_s2_flagged_becomes_hidden():
+    assert _state(toggle_flag(_board("flagged"), 1, 1), 1, 1) == "hidden"

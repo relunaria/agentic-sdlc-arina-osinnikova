@@ -108,5 +108,5 @@ def toggle_flag(board: Board, row: int, col: int) -> Board:
     cells = [replace(c) for c in board.cells]
     for cell in cells:
         if (cell.row, cell.col) == (row, col):
-            cell.state = "flagged"
+            cell.state = "hidden" if cell.state == "flagged" else "flagged"
     return Board(rows=board.rows, cols=board.cols, cells=cells)
