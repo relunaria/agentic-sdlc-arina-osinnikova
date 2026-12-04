@@ -18,8 +18,14 @@ _TESTS_DIR = Path(__file__).parent
 def _has_test_file(*name_fragments: str) -> bool:
     """Return True when at least one test_*.py file contains all name fragments."""
     for path in _TESTS_DIR.glob("test_*.py"):
+        if path.name == Path(__file__).name:
+            continue
         content = path.read_text()
-        if all(fragment in content for fragment in name_fragments):
+        if all(
+            fragment in content
+            or fragment.lower().replace("-", "_").replace(".", "_") in content
+            for fragment in name_fragments
+        ):
             return True
     return False
 

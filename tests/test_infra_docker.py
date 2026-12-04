@@ -1,5 +1,7 @@
 """Tests for GAME-INFRA-001.1 and GAME-INFRA-001.2: Dockerfile and pytest discovery."""
 
+import ast
+import sys
 from pathlib import Path
 
 import pytest
@@ -43,18 +45,35 @@ def test_game_infra_001_1_s2_dockerfile_has_test_target_running_pytest():
     assert "pytest" in content
 
 
-def test_game_infra_001_1_s3_requirements_txt_has_no_message_broker():
-    """GAME-INFRA-001.1-S3: requirements.txt has no message-broker client."""
+def test_game_infra_001_1_s3_every_third_party_import_is_in_requirements():
+    """GAME-INFRA-001.1-S3: a package imported by src/ but missing from
+    requirements.txt would fail pytest collection with ModuleNotFoundError,
+    so every third-party import in src/ must be declared."""
     # GIVEN
-    req = _REPO_ROOT / "requirements.txt"
+    stdlib = set(sys.stdlib_module_names) | {"minesweeper"}
+    provided_by = {"pydantic": "fastapi", "starlette": "fastapi"}
+    requirements = {
+        line.split("==")[0].strip().lower()
+        for line in (_REPO_ROOT / "requirements.txt").read_text().splitlines()
+        if line.strip() and not line.startswith("#")
+    }
 
     # WHEN
-    content = req.read_text().lower()
+    imported = set()
+    for path in (_REPO_ROOT / "src").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Import):
+                imported |= {alias.name.split(".")[0] for alias in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                imported.add(node.module.split(".")[0])
 
     # THEN
-    broker_packages = ["pika", "kafka", "celery", "kombu", "aio-pika", "redis"]
-    for pkg in broker_packages:
-        assert pkg not in content, f"Unexpected broker package: {pkg}"
+    missing = {
+        name
+        for name in imported - stdlib
+        if provided_by.get(name, name) not in requirements
+    }
+    assert missing == set(), f"Imported but not in requirements.txt: {missing}"
 
 
 # ---------------------------------------------------------------------------
