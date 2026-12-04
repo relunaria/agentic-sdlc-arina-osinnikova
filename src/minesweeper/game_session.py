@@ -88,6 +88,8 @@ class GameSession:
         """Toggle a flag on a cell and persist the updated board."""
         game = self.get_game(game_id)
         board_data = game["board"]
+        if game["status"] in ("won", "lost"):
+            raise GameFinished("Game already finished")
         board = Board(
             rows=board_data["rows"],
             cols=board_data["cols"],
