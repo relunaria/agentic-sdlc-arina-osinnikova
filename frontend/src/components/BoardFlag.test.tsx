@@ -44,3 +44,12 @@ test('FLAG-FE-001.1-S1: right-click on a hidden cell sends one flag request and 
   expect(JSON.parse((options as RequestInit).body as string)).toEqual({ row: 0, col: 0 })
   expect(cells[0]).toHaveTextContent('🚩')
 })
+
+test('FLAG-FE-001.1-S2: right-click on a revealed cell does nothing', async () => {
+  const { user, fetchMock, cells } = setup()
+
+  await user.pointer({ keys: '[MouseRight]', target: cells[3] })
+
+  expect(fetchMock).not.toHaveBeenCalled()
+  expect(cells[3]).toHaveTextContent('1')
+})
