@@ -22,7 +22,8 @@ class GameRepository:
                     id TEXT PRIMARY KEY,
                     difficulty TEXT NOT NULL,
                     board TEXT NOT NULL,
-                    status TEXT NOT NULL
+                    status TEXT NOT NULL,
+                    created_at TEXT
                 )
                 """
             )
