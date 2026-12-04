@@ -10,7 +10,7 @@ interface Cell {
   has_mine?: boolean
 }
 
-interface GameState {
+export interface GameState {
   id: string
   difficulty: string
   status: string
@@ -35,6 +35,26 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
   const { board } = currentGameState
   const apiUrl = import.meta.env.VITE_API_URL || ''
 
+  async function postMove(action: 'reveal' | 'flag', cell: Cell): Promise<GameState | null> {
+    try {
+      const response = await fetch(`${apiUrl}/games/${currentGameState.id}/${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ row: cell.row, col: cell.col }),
+      })
+      if (!response.ok) {
+        setError(await errorMessage(response))
+        if (response.status === 409) setLocked(true)
+        return null
+      }
+      setError(null)
+      return await response.json()
+    } catch {
+      setError(SERVER_UNAVAILABLE)
+      return null
+    }
+  }
+
   async function handleCellClick(cell: Cell) {
     // Don't allow click on revealed cells
     if (cell.state === 'revealed' || cell.state === 'flagged') {
@@ -43,29 +63,9 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
 
     const cellKey = `${cell.row}-${cell.col}`
     setInFlightCell(cellKey)
-
-    try {
-      const response = await fetch(`${apiUrl}/games/${currentGameState.id}/reveal`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ row: cell.row, col: cell.col }),
-      })
-
-      if (response.ok) {
-        const updatedGameState = await response.json()
-        setCurrentGameState(updatedGameState)
-        setError(null)
-      } else {
-        setError(await errorMessage(response))
-        if (response.status === 409) setLocked(true)
-      }
-    } catch {
-      setError(SERVER_UNAVAILABLE)
-    } finally {
-      setInFlightCell(null)
-    }
+    const updated = await postMove('reveal', cell)
+    if (updated) setCurrentGameState(updated)
+    setInFlightCell(null)
   }
 
   const isOver = currentGameState.status === 'lost' || currentGameState.status === 'won'
@@ -84,24 +84,8 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
         ),
       },
     })
-    try {
-      const response = await fetch(`${apiUrl}/games/${previous.id}/flag`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ row: cell.row, col: cell.col }),
-      })
-      if (response.ok) {
-        setCurrentGameState(await response.json())
-        setError(null)
-      } else {
-        setCurrentGameState(previous)
-        setError(await errorMessage(response))
-        if (response.status === 409) setLocked(true)
-      }
-    } catch {
-      setCurrentGameState(previous)
-      setError(SERVER_UNAVAILABLE)
-    }
+    const updated = await postMove('flag', cell)
+    setCurrentGameState(updated ?? previous)
   }
 
   return (

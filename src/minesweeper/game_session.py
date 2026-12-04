@@ -25,6 +25,24 @@ DIFFICULTY_MINES = {
 }
 
 
+def _board_from_data(board_data: dict[str, Any]) -> Board:
+    """Build a Board from its JSON-ready dict form."""
+    return Board(
+        rows=board_data["rows"],
+        cols=board_data["cols"],
+        cells=[Cell(**c) for c in board_data["cells"]],
+    )
+
+
+def _board_to_data(board: Board) -> dict[str, Any]:
+    """Convert a Board to its JSON-ready dict form."""
+    return {
+        "rows": board.rows,
+        "cols": board.cols,
+        "cells": [asdict(c) for c in board.cells],
+    }
+
+
 class GameSession:
     """Orchestrates game lifecycle, delegates to Board Management and Persistence."""
 
@@ -92,17 +110,8 @@ class GameSession:
             raise InvalidMove(f"Invalid coordinates: ({row}, {col})")
         if game["status"] in ("won", "lost"):
             raise GameFinished("Game already finished")
-        board = Board(
-            rows=board_data["rows"],
-            cols=board_data["cols"],
-            cells=[Cell(**c) for c in board_data["cells"]],
-        )
-        board = toggle_flag(board, row, col)
-        board_data = {
-            "rows": board.rows,
-            "cols": board.cols,
-            "cells": [asdict(c) for c in board.cells],
-        }
+        board = toggle_flag(_board_from_data(board_data), row, col)
+        board_data = _board_to_data(board)
         self.persistence.save({**game, "board": json.dumps(board_data)})
         return {**game, "board": board_data}
 
@@ -123,18 +132,7 @@ class GameSession:
         if row < 0 or row >= board_data["rows"] or col < 0 or col >= board_data["cols"]:
             raise InvalidMove(f"Invalid coordinates: ({row}, {col})")
 
-        # Convert board data to Board object
-        cells = [
-            Cell(
-                row=c["row"],
-                col=c["col"],
-                has_mine=c["has_mine"],
-                adjacent=c["adjacent"],
-                state=c["state"],
-            )
-            for c in board_data["cells"]
-        ]
-        board = Board(rows=board_data["rows"], cols=board_data["cols"], cells=cells)
+        board = _board_from_data(board_data)
 
         # Check if game is already finished
         if game_data["status"] in ("won", "lost"):
@@ -158,21 +156,7 @@ class GameSession:
         # Update status
         game_data["status"] = status
 
-        # Convert board back to data format
-        board_data = {
-            "rows": board.rows,
-            "cols": board.cols,
-            "cells": [
-                {
-                    "row": c.row,
-                    "col": c.col,
-                    "has_mine": c.has_mine,
-                    "adjacent": c.adjacent,
-                    "state": c.state,
-                }
-                for c in board.cells
-            ],
-        }
+        board_data = _board_to_data(board)
 
         # Create updated game state
         updated_game = {

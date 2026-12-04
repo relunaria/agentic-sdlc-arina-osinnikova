@@ -1,23 +1,8 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, useParams, useLocation, useNavigate } from 'react-router-dom'
 import DifficultySelector from './components/DifficultySelector'
-import Board from './components/Board'
+import Board, { type GameState } from './components/Board'
 import './App.css'
-
-interface GameState {
-  id: string
-  difficulty: string
-  status: string
-  board: {
-    rows: number
-    cols: number
-    cells: Array<{
-      row: number
-      col: number
-      state: string
-    }>
-  }
-}
 
 function GamePage() {
   const { id } = useParams<{ id: string }>()
