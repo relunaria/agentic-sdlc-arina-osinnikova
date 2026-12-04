@@ -10,7 +10,7 @@ interface Cell {
   has_mine?: boolean
 }
 
-interface GameState {
+export interface GameState {
   id: string
   difficulty: string
   status: string
