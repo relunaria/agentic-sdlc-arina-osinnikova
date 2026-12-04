@@ -66,3 +66,12 @@ def test_flag_be_001_1_s3_finished_game_returns_409(client, repo):
 
     assert response.status_code == 409
     assert response.json() == {"detail": "Game already finished"}
+
+
+def test_flag_be_001_1_s4_out_of_bounds_returns_422(client):
+    game_id = _new_game(client)
+
+    response = client.post(f"/games/{game_id}/flag", json={"row": 9, "col": 0})
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Invalid coordinates"}

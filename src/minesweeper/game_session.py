@@ -88,6 +88,8 @@ class GameSession:
         """Toggle a flag on a cell and persist the updated board."""
         game = self.get_game(game_id)
         board_data = game["board"]
+        if not (0 <= row < board_data["rows"] and 0 <= col < board_data["cols"]):
+            raise InvalidMove(f"Invalid coordinates: ({row}, {col})")
         if game["status"] in ("won", "lost"):
             raise GameFinished("Game already finished")
         board = Board(

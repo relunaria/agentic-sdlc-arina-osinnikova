@@ -165,6 +165,8 @@ def flag_cell(
         raise HTTPException(status_code=404, detail="Game not found") from e
     except GameFinished as e:
         raise HTTPException(status_code=409, detail="Game already finished") from e
+    except InvalidMove as e:
+        raise HTTPException(status_code=422, detail="Invalid coordinates") from e
     except CannotFlagRevealedError as e:
         raise HTTPException(
             status_code=422, detail="Cannot flag a revealed cell"
