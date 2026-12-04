@@ -3,6 +3,7 @@
 import json
 import random
 import uuid
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,7 @@ from minesweeper.board_management import (
     create_empty,
     place_mines,
 )
-from minesweeper.game_engine import evaluate_status, reveal
+from minesweeper.game_engine import evaluate_status, reveal, toggle_flag
 from minesweeper.persistence import GameRepository
 
 # Mine counts by difficulty
@@ -82,6 +83,28 @@ class GameSession:
         if game is None:
             raise GameNotFound(game_id)
         return {**game, "board": json.loads(game["board"])}
+
+    def toggle_flag(self, game_id: str, row: int, col: int) -> dict[str, Any]:
+        """Toggle a flag on a cell and persist the updated board."""
+        game = self.get_game(game_id)
+        board_data = game["board"]
+        if not (0 <= row < board_data["rows"] and 0 <= col < board_data["cols"]):
+            raise InvalidMove(f"Invalid coordinates: ({row}, {col})")
+        if game["status"] in ("won", "lost"):
+            raise GameFinished("Game already finished")
+        board = Board(
+            rows=board_data["rows"],
+            cols=board_data["cols"],
+            cells=[Cell(**c) for c in board_data["cells"]],
+        )
+        board = toggle_flag(board, row, col)
+        board_data = {
+            "rows": board.rows,
+            "cols": board.cols,
+            "cells": [asdict(c) for c in board.cells],
+        }
+        self.persistence.save({**game, "board": json.dumps(board_data)})
+        return {**game, "board": board_data}
 
     def reveal(self, game_id: str, row: int, col: int) -> dict[str, Any]:
         """Reveal a cell on the game board.

@@ -1,8 +1,13 @@
 """Game Engine module - game logic and state management."""
 
 from collections import deque
+from dataclasses import replace
 
 from minesweeper.board_management import Board, Cell
+
+
+class CannotFlagRevealedError(Exception):
+    """Raised when a flag is toggled on a revealed cell."""
 
 
 def reveal(board: Board, row: int, col: int) -> Board:
@@ -100,3 +105,14 @@ def evaluate_status(board: Board) -> str:
             return "in_progress"
 
     return "won"
+
+
+def toggle_flag(board: Board, row: int, col: int) -> Board:
+    """Toggle a flag on a cell. Returns a new Board without mutating the input."""
+    cells = [replace(c) for c in board.cells]
+    for cell in cells:
+        if (cell.row, cell.col) == (row, col):
+            if cell.state == "revealed":
+                raise CannotFlagRevealedError((row, col))
+            cell.state = "hidden" if cell.state == "flagged" else "flagged"
+    return Board(rows=board.rows, cols=board.cols, cells=cells)

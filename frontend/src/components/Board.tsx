@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import ErrorBanner, { SERVER_UNAVAILABLE, errorMessage } from './ErrorBanner'
 
 interface Cell {
@@ -69,6 +69,40 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
 
   const isOver = currentGameState.status === 'lost' || currentGameState.status === 'won'
 
+  async function handleFlag(event: MouseEvent, cell: Cell) {
+    event.preventDefault()
+    if (cell.state === 'revealed' || isOver || locked) return
+    const previous = currentGameState
+    const toggled: Cell['state'] = cell.state === 'flagged' ? 'hidden' : 'flagged'
+    setCurrentGameState({
+      ...previous,
+      board: {
+        ...previous.board,
+        cells: previous.board.cells.map((c) =>
+          c.row === cell.row && c.col === cell.col ? { ...c, state: toggled } : c,
+        ),
+      },
+    })
+    try {
+      const response = await fetch(`${apiUrl}/games/${previous.id}/flag`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ row: cell.row, col: cell.col }),
+      })
+      if (response.ok) {
+        setCurrentGameState(await response.json())
+        setError(null)
+      } else {
+        setCurrentGameState(previous)
+        setError(await errorMessage(response))
+        if (response.status === 409) setLocked(true)
+      }
+    } catch {
+      setCurrentGameState(previous)
+      setError(SERVER_UNAVAILABLE)
+    }
+  }
+
   return (
     <div className="game">
       <ErrorBanner message={error} />
@@ -105,8 +139,9 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
             data-state={cell.state}
             data-exploded={cell.has_mine && cell.state === 'revealed' ? 'true' : undefined}
             key={cellKey}
-            disabled={isOver || locked || isInFlight || cell.state === 'revealed' || cell.state === 'flagged'}
+            disabled={isOver || locked || isInFlight || cell.state === 'revealed'}
             onClick={() => handleCellClick(cell)}
+            onContextMenu={(event) => handleFlag(event, cell)}
           >
             {cell.has_mine ? '💣' : cell.state === 'flagged' ? '🚩' : cell.state === 'revealed' && cell.adjacent ? cell.adjacent : ''}
           </button>
