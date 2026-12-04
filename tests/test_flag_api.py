@@ -75,3 +75,12 @@ def test_flag_be_001_1_s4_out_of_bounds_returns_422(client):
 
     assert response.status_code == 422
     assert response.json() == {"detail": "Invalid coordinates"}
+
+
+def test_flag_infra_001_2_s1_flag_is_persisted(client, repo):
+    game_id = _new_game(client)
+
+    client.post(f"/games/{game_id}/flag", json={"row": 1, "col": 1})
+
+    stored = json.loads(repo.load(game_id)["board"])
+    assert _cell(stored, 1, 1)["state"] == "flagged"
