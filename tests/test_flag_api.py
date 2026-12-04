@@ -1,4 +1,5 @@
 import json
+import logging
 
 import pytest
 from fastapi.testclient import TestClient
@@ -84,3 +85,33 @@ def test_flag_infra_001_2_s1_flag_is_persisted(client, repo):
 
     stored = json.loads(repo.load(game_id)["board"])
     assert _cell(stored, 1, 1)["state"] == "flagged"
+
+
+class _Collect(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.lines = []
+
+    def emit(self, record):
+        self.lines.append(record.getMessage())
+
+
+def test_flag_infra_001_4_s1_flag_is_logged_with_game_id(client):
+    game_id = _new_game(client)
+    logger = logging.getLogger("minesweeper.access")
+    handler = _Collect()
+    logger.addHandler(handler)
+    try:
+        client.post(f"/games/{game_id}/flag", json={"row": 0, "col": 0})
+    finally:
+        logger.removeHandler(handler)
+
+    assert len(handler.lines) == 1
+    for part in (
+        "method=POST",
+        f"path=/games/{game_id}/flag",
+        "status=200",
+        "duration_ms=",
+        f"game_id={game_id}",
+    ):
+        assert part in handler.lines[0]
