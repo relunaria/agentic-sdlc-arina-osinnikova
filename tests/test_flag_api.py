@@ -46,3 +46,23 @@ def test_flag_be_001_1_s1_flag_hidden_cell_returns_200(client):
 
     assert response.status_code == 200
     assert _cell(response.json()["board"], 1, 1)["state"] == "flagged"
+
+
+def test_flag_be_001_1_s2_flag_revealed_cell_returns_422(client, repo):
+    game_id = _new_game(client)
+    _update(repo, game_id, status="in_progress", revealed=(1, 1))
+
+    response = client.post(f"/games/{game_id}/flag", json={"row": 1, "col": 1})
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Cannot flag a revealed cell"}
+
+
+def test_flag_be_001_1_s3_finished_game_returns_409(client, repo):
+    game_id = _new_game(client)
+    _update(repo, game_id, status="lost")
+
+    response = client.post(f"/games/{game_id}/flag", json={"row": 0, "col": 0})
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Game already finished"}

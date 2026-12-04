@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from minesweeper.game_engine import CannotFlagRevealedError
 from minesweeper.game_session import (
     GameFinished,
     GameNotFound,
@@ -158,7 +159,16 @@ def flag_cell(
     session: Annotated[GameSession, Depends(get_game_session)],
 ):
     """Toggle a flag on a cell."""
-    game = session.toggle_flag(game_id, request.row, request.col)
+    try:
+        game = session.toggle_flag(game_id, request.row, request.col)
+    except GameNotFound as e:
+        raise HTTPException(status_code=404, detail="Game not found") from e
+    except GameFinished as e:
+        raise HTTPException(status_code=409, detail="Game already finished") from e
+    except CannotFlagRevealedError as e:
+        raise HTTPException(
+            status_code=422, detail="Cannot flag a revealed cell"
+        ) from e
     return _map_game_to_dto(game)
 
 
