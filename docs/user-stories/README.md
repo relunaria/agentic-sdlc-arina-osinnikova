@@ -14,14 +14,14 @@
 
 | ID | Title | Domain | Priority | Status | File |
 |---|---|---|---|---|---|
-| GAME-STORY-001 | Create a new game | GAME | Core | ✅ Written | [game-creation.md](./game-creation.md) |
-| REVEAL-STORY-001 | Reveal a cell (first click — safe) | REVEAL | Core | ✅ Written | [cell-reveal.md](./cell-reveal.md) |
-| REVEAL-STORY-002 | Reveal a cell (subsequent moves — win/loss) | REVEAL | Core | ✅ Written | [game-outcome.md](./game-outcome.md) |
-| GAME-STORY-002 | Resume a game by URL | GAME | Supporting | ✅ Written | [game-resume.md](./game-resume.md) |
-| FLAG-STORY-001 | Toggle a flag on a cell | FLAG | Supporting | ✅ Written | [flag-toggle.md](./flag-toggle.md) |
-| FLAG-STORY-002 | See a remaining-mines counter | FLAG | Supporting | ✅ Written | [mines-counter.md](./mines-counter.md) |
-| GAME-STORY-003 | Start a new game after the current one finishes | GAME | Supporting | ✅ Written | [play-again.md](./play-again.md) |
-| GAME-STORY-004 | See a clear error message when the backend is unavailable or returns 404/409/422 | GAME | Supporting | ✅ Written | [error-messages.md](./error-messages.md) |
+| GAME-STORY-001 | Create a new game | GAME | Core | ✅ Implemented | [game-creation.md](./game-creation.md) |
+| REVEAL-STORY-001 | Reveal a cell (first click — safe) | REVEAL | Core | ✅ Implemented | [cell-reveal.md](./cell-reveal.md) |
+| REVEAL-STORY-002 | Reveal a cell (subsequent moves — win/loss) | REVEAL | Core | ✅ Implemented | [game-outcome.md](./game-outcome.md) |
+| GAME-STORY-002 | Resume a game by URL | GAME | Supporting | ✅ Implemented | [game-resume.md](./game-resume.md) |
+| FLAG-STORY-001 | Toggle a flag on a cell | FLAG | Supporting | ✅ Implemented | [flag-toggle.md](./flag-toggle.md) |
+| FLAG-STORY-002 | See a remaining-mines counter | FLAG | Supporting | ✅ Implemented | [mines-counter.md](./mines-counter.md) |
+| GAME-STORY-003 | Start a new game after the current one finishes | GAME | Supporting | ✅ Implemented | [play-again.md](./play-again.md) |
+| GAME-STORY-004 | See a clear error message when the backend is unavailable or returns 404/409/422 | GAME | Supporting | ✅ Implemented | [error-messages.md](./error-messages.md) |
 
 ---
 
