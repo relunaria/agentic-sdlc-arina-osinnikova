@@ -140,3 +140,11 @@ h1 {
   border: 1px solid #f5c2bd;
   text-align: center;
 }
+
+.mines-counter {
+  margin: 0 auto 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
