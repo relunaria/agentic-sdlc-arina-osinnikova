@@ -65,7 +65,7 @@ test('GAME-STORY-003-S1: after winning, Play again creates a new game with the s
   expect(url).toBe('/games')
   expect(JSON.parse(options.body)).toEqual({ difficulty: 'Beginner' })
   await waitFor(() => expect(window.location.pathname).toBe('/game/g-2'))
-  expect(await screen.findAllByRole('button', { name: '' })).toHaveLength(81)
+  await waitFor(() => expect(screen.getAllByRole('button', { name: '' })).toHaveLength(81))
 })
 
 test('GAME-STORY-003-S2: after losing, Play again creates a new game with the same difficulty', async () => {
