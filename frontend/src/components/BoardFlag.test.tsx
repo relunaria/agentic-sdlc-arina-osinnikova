@@ -34,10 +34,13 @@ afterEach(() => {
 })
 
 test('FLAG-FE-001.1-S1: right-click on a hidden cell sends one flag request and shows a flag at once', async () => {
+  // GIVEN
   const { user, fetchMock, cells } = setup()
 
+  // WHEN
   await user.pointer({ keys: '[MouseRight]', target: cells[0] })
 
+  // THEN
   expect(fetchMock).toHaveBeenCalledTimes(1)
   const [url, options] = fetchMock.mock.calls[0]
   expect(url).toBe('/games/g-1/flag')
@@ -46,19 +49,25 @@ test('FLAG-FE-001.1-S1: right-click on a hidden cell sends one flag request and 
 })
 
 test('FLAG-FE-001.1-S2: right-click on a revealed cell does nothing', async () => {
+  // GIVEN
   const { user, fetchMock, cells } = setup()
 
+  // WHEN
   await user.pointer({ keys: '[MouseRight]', target: cells[3] })
 
+  // THEN
   expect(fetchMock).not.toHaveBeenCalled()
   expect(cells[3]).toHaveTextContent('1')
 })
 
 test('FLAG-FE-001.2-S1: left-click on a flagged cell does not send a reveal request', async () => {
+  // GIVEN
   const { user, fetchMock, cells } = setup()
 
+  // WHEN
   await user.click(cells[1])
 
+  // THEN
   expect(fetchMock).not.toHaveBeenCalled()
   expect(cells[1]).toHaveTextContent('🚩')
 })

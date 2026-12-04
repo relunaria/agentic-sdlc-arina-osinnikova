@@ -22,11 +22,14 @@ def _game_with_status(repo, session, status):
 
 
 def test_flag_be_001_2_s1_toggle_flag_flags_and_persists(repo):
+    # GIVEN
     session = GameSession(repo)
     game_id = _game_with_status(repo, session, "in_progress")
 
+    # WHEN
     game = session.toggle_flag(game_id, 2, 2)
 
+    # THEN
     assert _cell(game["board"], 2, 2)["state"] == "flagged"
     assert game["status"] == "in_progress"
     stored = json.loads(repo.load(game_id)["board"])
@@ -34,10 +37,12 @@ def test_flag_be_001_2_s1_toggle_flag_flags_and_persists(repo):
 
 
 def test_flag_be_001_2_s2_finished_game_raises_and_does_not_save(repo):
+    # GIVEN
     session = GameSession(repo)
     game_id = _game_with_status(repo, session, "won")
     before = repo.load(game_id)
 
+    # WHEN / THEN
     with pytest.raises(GameFinished):
         session.toggle_flag(game_id, 0, 0)
 

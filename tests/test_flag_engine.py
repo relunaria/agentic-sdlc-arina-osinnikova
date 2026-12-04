@@ -17,16 +17,32 @@ def _state(board, row, col):
 
 
 def test_flag_be_001_3_s1_hidden_becomes_flagged():
-    assert _state(toggle_flag(_board("hidden"), 1, 1), 1, 1) == "flagged"
+    # GIVEN
+    board = _board("hidden")
+
+    # WHEN
+    result = toggle_flag(board, 1, 1)
+
+    # THEN
+    assert _state(result, 1, 1) == "flagged"
 
 
 def test_flag_be_001_3_s2_flagged_becomes_hidden():
-    assert _state(toggle_flag(_board("flagged"), 1, 1), 1, 1) == "hidden"
+    # GIVEN
+    board = _board("flagged")
+
+    # WHEN
+    result = toggle_flag(board, 1, 1)
+
+    # THEN
+    assert _state(result, 1, 1) == "hidden"
 
 
 def test_flag_be_001_3_s3_revealed_raises_and_input_unchanged():
+    # GIVEN
     board = _board("revealed")
 
+    # WHEN / THEN
     with pytest.raises(CannotFlagRevealedError):
         toggle_flag(board, 1, 1)
 

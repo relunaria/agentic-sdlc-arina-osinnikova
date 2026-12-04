@@ -35,30 +35,38 @@ afterEach(() => {
 })
 
 test('GAME-STORY-004-S1: 5xx shows Server unavailable and the board stays usable', async () => {
+  // GIVEN / WHEN
   const cells = await revealWith(() => respond(503, { detail: 'Service Unavailable' }))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Server unavailable, try again')
   expect(screen.getAllByRole('button', { name: '' })).toHaveLength(81)
   expect(cells[1]).toBeEnabled()
 })
 
 test('GAME-STORY-004-S2: 404 shows Game not found and the board stays visible', async () => {
+  // GIVEN / WHEN
   await revealWith(() => respond(404, { detail: 'Game not found' }))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Game not found')
   expect(screen.getAllByRole('button', { name: '' })).toHaveLength(81)
 })
 
 test('GAME-STORY-004-S3: 409 shows Game already finished and the board is non-interactive', async () => {
+  // GIVEN / WHEN
   await revealWith(() => respond(409, { detail: 'Game already finished' }))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Game already finished')
   for (const cell of screen.getAllByRole('button', { name: '' })) expect(cell).toBeDisabled()
 })
 
 test('GAME-STORY-004-S4: 422 shows Invalid coordinates and the board stays usable', async () => {
+  // GIVEN / WHEN
   const cells = await revealWith(() => respond(422, { detail: 'Invalid coordinates' }))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Invalid coordinates')
   expect(cells[1]).toBeEnabled()
 })

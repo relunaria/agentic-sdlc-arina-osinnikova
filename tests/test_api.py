@@ -286,6 +286,53 @@ def test_reveal_be_001_1_s3_game_finished_returns_409() -> None:
     app.dependency_overrides.clear()
 
 
+def test_game_be_003_1_s1_post_games_handles_play_again() -> None:
+    """GAME-BE-003.1-S1: Existing POST /games endpoint handles play-again requests."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+    client = TestClient(app)
+
+    try:
+        # Simulate a finished game existing
+        first = client.post("/games", json={"difficulty": "Beginner"}).json()
+        assert first["status"] == "new"
+
+        # WHEN — play-again calls the same POST /games endpoint
+        response = client.post("/games", json={"difficulty": "Beginner"})
+
+        # THEN
+        assert response.status_code == 201
+        second = response.json()
+        assert second["id"] != first["id"]
+        assert second["status"] == "new"
+        assert second["difficulty"] == "Beginner"
+        assert second["board"]["rows"] == 9
+        assert second["board"]["cols"] == 9
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_game_be_004_1_s1_404_error_includes_detail_message() -> None:
+    """GAME-BE-004.1-S1: 404 error includes detail message in response body."""
+    # GIVEN
+    fake_repo = FakeRepository()
+    app.dependency_overrides[get_repository] = lambda: fake_repo
+    client = TestClient(app)
+
+    try:
+        # WHEN — request a game that does not exist
+        response = client.get("/games/nonexistent-id")
+
+        # THEN
+        assert response.status_code == 404
+        body = response.json()
+        assert "detail" in body
+        assert body["detail"] == "Game not found"
+    finally:
+        app.dependency_overrides.clear()
+
+
 def test_reveal_be_001_1_s4_invalid_coordinates_returns_422() -> None:
     """REVEAL-BE-001.1-S4: Invalid coordinates (out of bounds) returns 422."""
     # GIVEN

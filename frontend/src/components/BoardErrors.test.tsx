@@ -32,29 +32,37 @@ afterEach(() => {
 })
 
 test('GAME-FE-004.1-S1: network error shows Server unavailable and the board stays usable', async () => {
+  // GIVEN / WHEN
   const cells = await clickFirstCell(() => Promise.reject(new TypeError('Failed to fetch')))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Server unavailable, try again')
   expect(screen.getAllByRole('button')).toHaveLength(4)
   expect(cells[0]).toBeEnabled()
 })
 
 test('GAME-FE-004.1-S2: 404 shows the detail message from the backend', async () => {
+  // GIVEN / WHEN
   await clickFirstCell(() => respond(404, { detail: 'Game not found' }))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Game not found')
 })
 
 test('GAME-FE-004.1-S3: 409 shows the detail message and locks the board', async () => {
+  // GIVEN / WHEN
   await clickFirstCell(() => respond(409, { detail: 'Game already finished' }))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Game already finished')
   for (const cell of screen.getAllByRole('button')) expect(cell).toBeDisabled()
 })
 
 test('GAME-FE-004.1-S4: 422 shows the detail message and the board stays usable', async () => {
+  // GIVEN / WHEN
   const cells = await clickFirstCell(() => respond(422, { detail: 'Invalid coordinates' }))
 
+  // THEN
   expect(await screen.findByRole('alert')).toHaveTextContent('Invalid coordinates')
   expect(cells[1]).toBeEnabled()
 })

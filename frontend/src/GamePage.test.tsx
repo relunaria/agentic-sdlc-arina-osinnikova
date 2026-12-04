@@ -29,8 +29,10 @@ afterEach(() => {
 })
 
 test('GAME-FE-002.1-S1: valid URL loads the game and renders the board', async () => {
+  // GIVEN
   const { fetchMock, container } = openUrl('/game/game-123', () => respond(200, savedGame('game-123')))
 
+  // WHEN / THEN
   expect(await screen.findAllByRole('button', { name: '' })).toHaveLength(81)
   expect(fetchMock.mock.calls[0][0]).toBe('/games/game-123')
   expect(container.querySelectorAll('[data-state="revealed"]')).toHaveLength(9)
@@ -39,9 +41,11 @@ test('GAME-FE-002.1-S1: valid URL loads the game and renders the board', async (
 })
 
 test('GAME-FE-002.1-S2: unknown URL shows Game not found and a New game button', async () => {
+  // GIVEN
   openUrl('/game/unknown-id', () => respond(404, { detail: 'Game not found' }))
   const user = userEvent.setup()
 
+  // WHEN / THEN
   expect(await screen.findByText('Game not found')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: /new game/i }))
 

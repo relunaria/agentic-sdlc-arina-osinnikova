@@ -26,6 +26,7 @@ def _board_json():
 
 
 def test_game_infra_002_2_s1_load_returns_full_board(repo):
+    # GIVEN
     repo.save(
         {
             "id": "abc-123",
@@ -35,8 +36,10 @@ def test_game_infra_002_2_s1_load_returns_full_board(repo):
         }
     )
 
+    # WHEN
     game = repo.load("abc-123")
 
+    # THEN
     assert (game["id"], game["difficulty"], game["status"]) == (
         "abc-123",
         "Beginner",
@@ -49,4 +52,9 @@ def test_game_infra_002_2_s1_load_returns_full_board(repo):
 
 
 def test_game_infra_002_2_s2_load_unknown_returns_none(repo):
-    assert repo.load("unknown") is None
+    # GIVEN no row with id "unknown"
+    # WHEN
+    game = repo.load("unknown")
+
+    # THEN
+    assert game is None

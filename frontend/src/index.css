@@ -148,3 +148,56 @@ h1 {
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+
+/* Align counter, banners and board in one column of the board's width */
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.game > .banner,
+.game > .error-banner {
+  align-self: stretch;
+  box-sizing: border-box;
+  max-width: none;
+  margin: 0 0 12px;
+}
+
+.banner {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: 80px auto;
+  text-align: center;
+}
+
+.not-found p {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.not-found button {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.not-found button:hover {
+  background: #374151;
+}
