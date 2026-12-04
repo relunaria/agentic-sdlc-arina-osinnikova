@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from 'react'
+import MinesCounter from './MinesCounter'
 import ErrorBanner, { SERVER_UNAVAILABLE, errorMessage } from './ErrorBanner'
 
 interface Cell {
@@ -105,6 +106,10 @@ export default function Board({ gameState, onPlayAgain, onChangeDifficulty }: Bo
 
   return (
     <div className="game">
+      <MinesCounter
+        difficulty={currentGameState.difficulty}
+        flaggedCellCount={board.cells.filter((c) => c.state === 'flagged').length}
+      />
       <ErrorBanner message={error} />
       {isOver && (
         <div className={`banner banner-${currentGameState.status}`} role="status">
